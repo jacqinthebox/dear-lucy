@@ -1,0 +1,36 @@
+.PHONY: fmt lint links sync-agents check-sync pre-commit
+
+# Fix formatting issues (trailing whitespace, end of file)
+fmt:
+	pre-commit run trailing-whitespace --all-files || true
+	pre-commit run end-of-file-fixer --all-files || true
+
+# Run all pre-commit hooks
+lint:
+	pre-commit run --all-files
+
+# Check all markdown links (Sources tables must stay live)
+links:
+	lychee --no-progress '**/*.md'
+
+# Regenerate the cross-agent rule files from blocking-rules.md
+sync-agents:
+	./sync-agents.sh
+
+# Fail if a generated agent file was edited by hand.
+# Regenerates, then compares against what was there before.
+GENERATED = GEMINI.md .github/copilot-instructions.md .github/instructions/*.instructions.md
+
+check-sync:
+	@before=$$(cat $(GENERATED) | shasum); \
+	./sync-agents.sh >/dev/null; \
+	after=$$(cat $(GENERATED) | shasum); \
+	if [ "$$before" != "$$after" ]; then \
+		echo "Generated agent files were edited by hand and have been regenerated."; \
+		echo "Put the change in lucy-core-principles/references/blocking-rules.md, then re-stage."; \
+		exit 1; \
+	fi; \
+	echo "Agent files in sync"
+
+# Alias for lint
+pre-commit: lint
