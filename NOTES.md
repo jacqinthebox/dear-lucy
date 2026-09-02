@@ -1,0 +1,736 @@
+# NOTES.md
+
+Every design decision in Lucy traces to evidence.
+This file maps decisions to sources.
+If a decision has no source, it is marked as an assumption to be validated.
+
+---
+
+## How to use Lucy
+
+### Project setup
+Every project repo has an AGENTS.md that tells the agent which skills to load:
+```markdown
+# My Project
+
+Load skills:
+- lucy-core-governance
+- lucy-core-principles
+- lucy-terraform
+
+Environment codes: dev, acc, prd
+```
+
+### Skill loading
+Agent reads SKILL.md files first (short, essential rules).
+References load on demand when the agent needs detail.
+
+### Flow
+```
+User: "Create a storage account for tfstate"
+
+Agent loads: lucy-core-governance/SKILL.md
+Agent sees:  naming pattern, lowercase, hyphens
+Agent produces: satfstatedevwe01
+
+User: "Add lifecycle protection"
+
+Agent loads: lucy-terraform/references/lifecycle.md
+Agent sees:  prevent_destroy pattern
+Agent applies it
+```
+
+### In Claude Code
+Add skills to `.claude/skills/` or reference them via MCP.
+The SKILL.md frontmatter (name, description) tells Claude when to load each skill.
+
+### Key principle
+- SKILL.md = always loaded, short, blocking rules
+- references/ = loaded on demand, detailed patterns
+
+### Model selection
+
+Which model for which task (validated by LLM council, March 2026):
+
+| Task                                         | Best pick                 |
+|----------------------------------------------|---------------------------|
+| Architecture decision, security review       | Opus 4.6                  |
+| Daily coding with governance awareness       | Sonnet 4.6 or GPT-5.4     |
+| Multi-file IaC refactor with tests           | GPT-5.3-Codex or GPT-5.1  |
+| Quick bug fix, config tweak, rename          | Haiku 4.5 or GPT-5.4 mini |
+| Pipeline debugging, log analysis             | GPT-5.1 or Sonnet 4.6     |
+| Documentation, runbooks, explanations        | GPT-5.4 or Gemini 3 Pro   |
+| QA audit against Lucy standards             | Opus 4.6 or Gemini 3 Pro  |
+
+### Council findings
+
+LLM council evaluated Lucy (March 2026). All models rated 4-5/5.
+
+What the council agrees on:
+- Lucy works. No model said the framework gets in the way.
+- Checklists matter. Easier to follow than prose rules.
+- Enforcement beats advisory. Hooks are where the real safety comes from.
+- Each model knows its lane. No model claimed to be best at everything.
+
+Key quotes:
+- GPT-5.1: "The more you encode as machine-checkable hooks, the better I perform"
+- Gemini 3 Pro: "Lucy and I will fight you every step of the way on quick and dirty"
+- Haiku 4.5: "I can apply explicit rules; I miss the spirit of implicit ones"
+
+Cross-model support achieved via:
+- `.github/copilot-instructions.md` with inline blocking rules
+- `.github/instructions/*.instructions.md` per-topic files
+- `GEMINI.md` with same blocking rules
+- Checklist format instead of prose
+
+These four are generated from
+`lucy-core-principles/references/blocking-rules.md` by `sync-agents.sh`.
+Hand-maintained copies drifted: they lagged two ground rules behind and
+grew a third, competing naming pattern. Generation plus a `make check-sync`
+commit gate is what keeps inline copies honest.
+
+---
+
+## Theoretical foundation
+
+### Context Engineering
+The performance of LLMs is determined by the quality of context
+provided at inference time, not model size alone.
+
+Survey of Context Engineering for LLMs (2025)
+https://arxiv.org/abs/2507.13334
+
+Agentic Context Engineering: ACE (ICLR 2026)
+https://arxiv.org/abs/2510.04618
+
+Effective Context Engineering for AI Agents, Anthropic
+https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents
+
+### Agent Skills format
+
+Why skills, not one big file:
+Curated skills raise pass rate by 16.2 percentage points.
+Focused skills with 2-3 modules outperform comprehensive documentation.
+
+SkillsBench (2026)
+https://arxiv.org/abs/2602.12670v1
+
+Why human authored:
+Self-generated skills provide no benefit on average.
+Models cannot reliably author the procedural knowledge
+they benefit from consuming.
+
+SkillsBench (2026)
+https://arxiv.org/abs/2602.12670v1
+
+Evaluating AGENTS.md (2026)
+https://arxiv.org/abs/2602.11988
+Developer-provided context files outperform LLM-generated ones.
+
+Why progressive disclosure:
+Context must be treated as a finite resource with diminishing
+marginal returns. Every token depletes the attention budget.
+
+Effective Context Engineering, Anthropic
+https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents
+
+Agent Skills specification
+https://agentskills.io/specification
+
+Why minimal AGENTS.md:
+Unnecessary requirements from context files make tasks harder.
+Context files increase inference cost by over 20%.
+
+Evaluating AGENTS.md (2026)
+https://arxiv.org/abs/2602.11988
+
+Why .agents/skills/ and .claude/skills/:
+Cross-client skill discovery convention.
+
+Agent Skills client implementation
+https://agentskills.io/client-implementation/adding-skills-support
+
+GSD changelog confirms .claude/skills/ path
+https://github.com/gsd-build/get-shit-done/releases
+
+Why SLM compatible:
+Moderately sized SLMs of 12B-30B parameters benefit
+substantially from the Agent Skills approach.
+
+Agent Skill Framework + SLMs (2026)
+https://arxiv.org/abs/2602.16653
+
+### Enforcement layer
+
+Why hooks + Makefile, not just AGENTS.md:
+Human approvals and interrupts, how production agents remain
+controllable during risky or long-horizon actions.
+
+Awesome Context Engineering (2026)
+https://github.com/Meirtz/Awesome-Context-Engineering
+
+Building Effective Agents, Anthropic
+https://www.anthropic.com/engineering/building-effective-agents
+
+Why blocking rules, not advisory rules:
+Real incident: AI ran terraform apply manually without approval,
+corrupting state and bypassing change management.
+Advisory rules are ignored when AI optimises for task completion.
+
+Source: real customer incident, documented in lucy-core-principles/references/ground-rules.md
+
+Why the hook scripts are files, not snippets in markdown:
+The first version of `hooks/claude-hooks.md` documented an API that does
+not exist. It read `$CLAUDE_TOOL_INPUT` (hooks receive JSON on stdin) and
+returned exit 1 to block (PreToolUse blocks on exit 2). Every example was
+a silent no-op: the grep never matched an unset variable, so the hook
+exited 0 and the gate never fired. Nobody noticed because a snippet in a
+markdown file is never executed.
+
+Shell that enforces a rule is code. It lives in `hooks/*.sh`, it is
+executable, and it is testable by piping a fake event into it. See the
+testing section of hooks/claude-hooks.md.
+
+Claude Code hooks reference
+https://code.claude.com/docs/en/hooks
+
+### AI assisted skills
+
+Why procedural over declarative:
+agentskills.io best practices
+https://agentskills.io/skill-creation/best-practices
+
+Why no subdirs:
+Scripts, references and assets are optional.
+agentskills.io specification
+https://agentskills.io/specification
+
+Why these seven rules:
+All rules come from real incidents, not theory.
+This is the unique IP of Lucy.
+No external mapping needed, experience is the source.
+
+---
+
+## lucy-core-governance
+
+### Cloud Adoption Framework (CAF)
+Primary anchor for governance decisions.
+Five disciplines: Cost Management, Security Baseline,
+Resource Consistency, Identity Baseline, Deployment Acceleration.
+
+Microsoft Cloud Adoption Framework, Govern discipline
+https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/govern/
+
+CAF governance disciplines
+https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/govern/build-cloud-governance-team
+
+### Naming conventions
+CAF naming conventions for Azure resources.
+Your existing CLAUDE.md and customer work.
+No single CAF link, derived from CAF patterns.
+
+https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-naming
+
+### Pipeline identity
+Azure OIDC federation pattern.
+Your existing CLAUDE.md.
+
+https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation
+
+Scaleway IAM application pattern.
+Your own scw commands from customer work.
+
+https://www.scaleway.com/en/docs/iam/
+
+### Everything as code
+CAF automation page.
+
+https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/considerations/automation
+
+### 4-eyes principle
+CAF automation page.
+
+https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/considerations/automation
+
+### Azure Policy deny over modify
+CAF automation page.
+
+https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/considerations/automation
+
+### Quick fixes in backlog
+CAF automation page.
+
+https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/considerations/automation
+
+---
+
+## lucy-core-principles
+
+### Why Clean Code + 12 Factor + domain specific
+No single comprehensive coding principles framework exists
+for platform engineering and AI assisted development.
+Assembled from best available sources.
+
+### Clean Code
+Robert C. Martin, book
+https://www.oreilly.com/library/view/clean-code-a/9780136083238/
+
+SOLID, DRY, KISS, YAGNI - well established, no single canonical URL
+
+SOLID principles, Robert C. Martin
+https://en.wikipedia.org/wiki/SOLID
+
+The Pragmatic Programmer, Hunt and Thomas
+https://pragprog.com/titles/tpp20/the-pragmatic-programmer-20th-anniversary-edition/
+
+DRY, Hunt and Thomas, 1999
+KISS, Kelly Johnson, 1960s
+YAGNI, Ron Jeffries, XP practice
+
+### 12 Factor App
+Heroku, 2011
+https://12factor.net
+We extend it, but this is the base.
+
+### IaC principles
+OpenGitOps principles, CNCF
+https://opengitops.dev
+Declarative, versioned, pulled, continuous.
+
+Infrastructure as Code, Kief Morris
+https://www.oreilly.com/library/view/infrastructure-as-code/9781098114664/
+
+Immutable infrastructure principle
+https://www.hashicorp.com/resources/what-is-mutable-vs-immutable-infrastructure
+
+Least privilege principle, NIST
+https://csrc.nist.gov/glossary/term/least_privilege
+
+### Security
+OWASP Application Security Verification Standard
+https://owasp.org/www-project-application-security-verification-standard/
+
+OWASP Top 10
+https://owasp.org/www-project-top-ten/
+
+Zero Trust Architecture, NIST SP 800-207
+https://csrc.nist.gov/publications/detail/sp/800-207/final
+
+Shift left security principle
+https://www.devsecops.org
+
+### Testing
+Test pyramid, Mike Cohn
+https://martinfowler.com/articles/practical-test-pyramid.html
+
+Contract testing, Pact
+https://docs.pact.io
+
+Terraform native testing
+https://developer.hashicorp.com/terraform/language/tests
+
+Shift left testing
+https://www.devsecops.org
+
+### API design
+REST architectural style, Roy Fielding dissertation
+https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm
+Or more practically: https://restfulapi.net
+
+HTTP semantics, RFC 9110
+https://www.rfc-editor.org/rfc/rfc9110
+
+API design best practices, Microsoft
+https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design
+
+Semantic versioning
+https://semver.org
+
+### Version control
+
+Commit frequently (small, atomic changes):
+Enables fast feedback and reduces merge conflicts.
+
+https://www.travis-ci.com/blog/explaining-trunk-based-development/
+https://www.aviator.co/blog/managing-continuous-delivery-with-trunk-based-development/
+
+Trunk-based development (or very short-lived branches):
+One main branch (main). Branches live hours to 1-2 days max. Merge continuously.
+
+https://trunkbaseddevelopment.com/
+https://www.atlassian.com/continuous-delivery/continuous-integration/trunk-based-development
+https://learn.microsoft.com/en-us/devops/develop/how-microsoft-develops-devops
+
+Keep main always deployable:
+Every commit passes CI. Production-ready at all times.
+
+https://learn.microsoft.com/en-us/azure/architecture/microservices/ci-cd-kubernetes
+
+Use pull requests for quality gates:
+Code review + automated checks. Small PRs preferred.
+
+https://learn.microsoft.com/en-us/azure/devops/repos/git/git-branching-guidance
+
+Avoid long-lived branches (GitFlow is largely outdated):
+Causes merge conflicts and slows delivery. Prefer continuous integration instead.
+
+https://trunkbaseddevelopment.com/
+https://www.atlassian.com/continuous-delivery/continuous-integration/trunk-based-development
+
+Conventional Commits for structure and automation:
+Standardized commit messages (feat:, fix:). Enables changelogs + semantic versioning.
+
+https://www.conventionalcommits.org/en/v1.0.0/
+
+Semantic Versioning
+https://semver.org
+
+One-line summary:
+Modern Git best practice = trunk-based development + small frequent commits + PRs + automated CI/CD + conventional commit messages.
+
+### GitOps
+OpenGitOps, CNCF, four principles.
+Declarative, versioned, pulled, continuous.
+
+https://opengitops.dev
+
+### Automation
+Continuous Integration, Martin Fowler.
+Automated builds, self-testing builds, everyone commits to mainline, fix broken builds immediately.
+
+https://martinfowler.com/articles/continuousIntegration.html
+
+12 Factor App, Factor V (build, release, run) and Factor X (dev/prod parity).
+
+https://12factor.net
+
+CAF automation page validates core Lucy principles:
+everything as code, 4-eyes principle,
+policy-driven governance with deny not modify effects.
+
+https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/considerations/automation
+
+Validates:
+- Rule 3: everything as code (ground rules in lucy-core-principles)
+- Rule 6: human in the loop (4-eyes principle)
+- blocking rules over modify (linting/custom/ OPA policies)
+- deny effects over modify effects (lucy-core-governance Azure Policy rule)
+
+### Linting and formatting
+EditorConfig. Cross-editor formatting configuration.
+
+https://editorconfig.org
+
+PEP 8. Python style guide.
+
+https://peps.python.org/pep-0008/
+
+Google style guides. Multi-language style guides.
+
+https://google.github.io/styleguide/
+
+pre-commit. Git hook framework for linting.
+
+https://pre-commit.com
+
+### AI assisted
+Own contribution. No existing framework codifies what good looks like
+when AI writes the code. This is the gap Lucy fills.
+
+Source: analysis of existing frameworks, March 2026
+
+---
+
+## lucy-core-sdlc
+
+### Microsoft Security Development Lifecycle (SDL)
+Primary anchor for SDLC practices.
+
+https://www.microsoft.com/en-us/securityengineering/sdl/practices
+
+### Verification / DevSecOps
+
+NIST Secure Software Development Framework (SSDF)
+Primary framework for secure software development practices.
+Maps security activities to development lifecycle phases.
+
+https://csrc.nist.gov/projects/ssdf
+
+OWASP DevSecOps Guidelines
+Practical implementation guidance for security in CI/CD.
+
+https://owasp.org/www-project-devsecops-guideline/
+
+### CVSS severity thresholds
+
+CVSS >= 7.0 blocks merge/deployment.
+This threshold is industry standard, anchored by PCI DSS requirements.
+
+PCI DSS v4.0, Requirement 6.3.3:
+"Vulnerabilities are addressed in accordance with risk ranking."
+High/Critical (CVSS >= 7.0) must be fixed before deployment.
+
+https://docs-prv.pcisecuritystandards.org/PCI%20DSS/Standard/PCI-DSS-v4_0.pdf
+
+CVSS v3.1 specification
+Defines severity ratings: Critical (9.0+), High (7.0-8.9), Medium (4.0-6.9), Low (0.1-3.9).
+
+https://www.first.org/cvss/v3.1/specification-document
+
+### Vulnerability databases
+
+NVD (National Vulnerability Database)
+NIST-maintained, authoritative CVE source with CVSS scores.
+
+https://nvd.nist.gov
+
+GitHub Advisory Database
+GitHub-curated, feeds into npm audit, Dependabot.
+
+https://github.com/advisories
+
+OSV (Open Source Vulnerabilities)
+Google-maintained, aggregates multiple sources.
+
+https://osv.dev
+
+CISA KEV (Known Exploited Vulnerabilities)
+Actively exploited vulnerabilities. Highest priority.
+
+https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+
+EPSS (Exploit Prediction Scoring System)
+Probability that a vulnerability will be exploited.
+Use with CVSS for prioritization.
+
+https://www.first.org/epss
+
+### Tool selection
+
+SAST: SonarQube for quality + security.
+Market leader, comprehensive rule set.
+
+https://www.sonarsource.com/products/sonarqube/
+
+Semgrep for security-focused rules.
+Fast, customizable, good CI integration.
+
+https://semgrep.dev
+
+SCA: Snyk for enterprise, Dependabot/Renovate for auto-updates.
+
+https://snyk.io
+https://docs.github.com/en/code-security/dependabot
+https://docs.renovatebot.com
+
+IaC: Checkov for comprehensive coverage.
+Supports Terraform, Kubernetes, CloudFormation, etc.
+
+https://www.checkov.io
+
+tfsec for Terraform-specific deep checks.
+
+https://aquasecurity.github.io/tfsec
+
+Containers: Trivy for multi-purpose scanning.
+Fast, accurate, scans images + filesystems + IaC.
+
+https://trivy.dev
+
+Secrets: gitleaks for pre-commit and CI.
+
+https://gitleaks.io
+
+### Quality gates
+
+SonarQube quality gate concept.
+Blocking conditions based on new code metrics.
+
+https://docs.sonarsource.com/sonarqube/latest/user-guide/quality-gates/
+
+### SBOM requirements
+
+SBOM (Software Bill of Materials) increasingly required.
+Lists all dependencies for traceability and compliance.
+
+NTIA SBOM minimum elements
+
+https://www.ntia.gov/report/2021/minimum-elements-software-bill-materials-sbom
+
+EU Cyber Resilience Act (CRA)
+Requires SBOM for products sold in EU.
+
+https://digital-strategy.ec.europa.eu/en/policies/cyber-resilience-act
+
+SPDX format (ISO/IEC 5962:2021)
+
+https://spdx.dev
+
+CycloneDX format (OWASP)
+
+https://cyclonedx.org
+
+---
+
+## lucy-core-qa
+
+### Azure Well-Architected Framework
+Eight pillars applied as quality gates at every SDLC phase.
+Extended with Team Topology and Developer Experience.
+
+https://learn.microsoft.com/en-us/azure/well-architected/
+
+---
+
+## lucy-understand
+
+### Why the output is an ADR, not a report
+A report is read once and ages out of date. An ADR attaches the why
+to the decision, is greppable and survives the changeset. Matches
+arc42 section 9, architecture decisions.
+
+### Why the decision is the unit of work
+Vibe coded output is understood decision by decision, not file by
+file. Six fixed fields per decision keep the pass comparable across
+seven stacks.
+
+### Why five evidence labels instead of sourced or inferred
+A binary forces a reason to exist for every decision, so one is always
+produced. `none found` makes the unjustifiable decisions visible, and
+they are the ones carrying risk. Rule 4 and Rule 12 applied to claims
+about the past rather than claims about the present.
+
+### Why viewpoint and stack are separate axes
+Stack is technology. Technology is one viewpoint among four, not the
+container for flow, operations and security. Sorting the per stack
+questions by viewpoint removed the overlap where security appeared
+both in the stack list and in a separate findings section.
+
+### Why perspectives were considered and dropped
+Rozanski and Woods split viewpoints from cross cutting perspectives.
+That split serves an architecture description of a whole system. This
+skill describes a changeset, so the perspective axis added structure
+without adding answers. Dropped under Rule 10.
+
+### Why parameters belong to the flow viewpoint
+Flow covers movement. Control moves through the code and values move
+through the code. A parameter crosses tool boundaries and is renamed
+at each hop, so no single file shows its chain. Tracing follows the
+flow, not the name.
+
+### Why the code graph is discovery and not proof
+codebase-memory-mcp recognises the file types of all seven stacks,
+verified against the installed binary on 2026-09-02: .py, .cs, .sh,
+.tf, .yaml and .yml among them. Extraction depth per language is not
+verified, and a recognised file is not a resolved call graph. The
+graph lists candidates, reading confirms them, per Rule 7. The skill
+works without the server.
+
+### Why the comprehension check is gated
+An ungated grill tests a baseline the human deliberately skipped by
+generating the code fast, which makes the skill something to avoid.
+It confirms only what the pass already explained.
+
+### Why disable-model-invocation
+The pass is expensive and reads a bounded set the human chooses. It
+runs when asked, not when a keyword matches.
+
+### Sources
+
+| Claim                                   | Authority                                                              | Checked    |
+|-----------------------------------------|------------------------------------------------------------------------|------------|
+| Viewpoint and view definitions          | https://www.iso.org/standard/74393.html (ISO/IEC/IEEE 42010:2022)      | 2026-09-02 |
+| Viewpoints versus cross cutting perspectives | https://www.viewpoints-and-perspectives.info/ (Rozanski and Woods, Software Systems Architecture) | 2026-09-02 |
+| ADR concept and Nygard template         | https://adr.github.io/adr-templates/ (Architectural Decision Records)  | 2026-09-02 |
+| MADR 4.0.0 sections                     | https://adr.github.io/madr/ (MADR 4.0.0, released 2024-09-17)          | 2026-09-02 |
+| Configuration in the environment        | https://12factor.net/config (Factor III: Config)                       | 2026-09-02 |
+
+---
+
+## languages
+
+### Terraform
+HashiCorp Terraform documentation.
+
+https://developer.hashicorp.com/terraform/docs
+
+Terraform best practices.
+
+https://developer.hashicorp.com/terraform/cloud-docs/recommended-practices
+
+### Kubernetes
+Kubernetes documentation.
+
+https://kubernetes.io/docs/
+
+CNCF landscape.
+
+https://landscape.cncf.io/
+
+### Python
+
+PEP 8 - Style Guide for Python Code
+https://peps.python.org/pep-0008/
+
+Real Python Best Practices
+https://realpython.com/ref/best-practices/
+
+OWASP Python Security Cheat Sheet
+https://cheatsheetseries.owasp.org/cheatsheets/Python_Security_Cheat_Sheet.html
+
+Python Packaging User Guide
+https://packaging.python.org/
+
+Ruff - Fast Python linter
+https://docs.astral.sh/ruff/
+
+uv - Fast Python package installer
+https://docs.astral.sh/uv/
+
+Bandit - Security linter
+https://bandit.readthedocs.io/
+
+### PHP
+
+PSR-12 - PHP Coding Standard
+https://www.php-fig.org/psr/psr-12/
+
+PHP-CS-Fixer - Coding standards fixer
+https://cs.symfony.com/
+
+PHPStan - Static analysis
+https://phpstan.org/
+
+PHPUnit - Testing framework
+https://phpunit.de/
+
+OWASP PHP Security Cheat Sheet
+https://cheatsheetseries.owasp.org/cheatsheets/PHP_Configuration_Cheat_Sheet.html
+
+### Planned languages
+
+| Language | Focus | Key sources |
+|----------|-------|-------------|
+| bash | ShellCheck, safe scripting | https://www.shellcheck.net, https://mywiki.wooledge.org/BashPitfalls |
+| github-actions | Secrets, OIDC, reusable workflows | https://docs.github.com/en/actions/security-guides |
+| azure-pipelines | Templates, environments, service connections | https://learn.microsoft.com/en-us/azure/devops/pipelines |
+| go | Error handling, modules, golangci-lint | https://go.dev/doc/effective_go, https://golangci-lint.run |
+| typescript | Strict mode, ESLint, no any | https://www.typescriptlang.org/docs, https://typescript-eslint.io |
+
+Status: not yet implemented.
+
+---
+
+## Assumptions (not yet validated by research)
+
+Lucy prefix on skill folders (lucy-*):
+Ensures skills are grouped together in alphabetical listings.
+Provides clear namespace for the framework.
+
+Multiple AGENTS.md at project and subfolder level:
+Assumption: more specific context loads less irrelevant content.
+Status: directionally supported, not directly proven.
+Partial support: arxiv 2602.11988, HackerNews AGENTS.md thread.
+
+https://news.ycombinator.com/item?id=44957443

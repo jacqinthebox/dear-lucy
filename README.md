@@ -1,0 +1,236 @@
+![Logo](lucy-logo.png)
+
+# Dear Lucy, an AI Coworker
+
+This repository is made by humans, for humans.
+Lucy is our AI colleague. The name is inspired by [Dear ImGui](https://github.com/ocornut/imgui).
+
+## Contents
+
+- [Prerequisites](#prerequisites)
+- [Installation](#installation)
+- [Migrating from Cowie](#migrating-from-cowie)
+- [Supported agents](#supported-agents)
+- [Usage](#usage)
+- [Claude Code hooks](#claude-code-hooks-optional)
+- [Skills](#skills)
+- [Uninstall](#uninstall)
+
+## Prerequisites
+
+Install these tools before using Lucy:
+
+| Tool       | Purpose             | Install                                                                              |
+|------------|---------------------|--------------------------------------------------------------------------------------|
+| pre-commit | Git hooks framework | `pip install pre-commit` or `brew install pre-commit`                                |
+| gitleaks   | Secrets detection   | `brew install gitleaks` or [releases](https://github.com/gitleaks/gitleaks/releases) |
+
+Optional but recommended:
+
+| Tool    | Purpose                       | Install               |
+|---------|-------------------------------|-----------------------|
+| checkov | IaC scanning                  | `pip install checkov` |
+| trivy   | Container/dependency scanning | `brew install trivy`  |
+| semgrep | Security-focused SAST         | `pip install semgrep` |
+| lychee  | Markdown link check, `make links` | `brew install lychee` |
+| jq      | Required by the Claude Code hook scripts | `brew install jq` |
+
+## Installation
+
+1. Clone to your home folder:
+```bash
+cd ~
+git clone git@github.com:jacqinthebox/dear-lucy.git
+cd dear-lucy && ./install.sh
+```
+
+2. Initialize a project:
+```bash
+cd your-project
+~/dear-lucy/init.sh
+```
+
+The init script will:
+- Create CLAUDE.md
+- Create .pre-commit-config.yaml (asks which stack)
+- Install pre-commit hooks
+
+## Migrating from Cowie
+
+Cowie was renamed to Lucy. Every skill prefix changed from `cowie-` to
+`lucy-`. On each machine:
+
+1. Clone or pull this repo to `~/dear-lucy`
+2. Run `./install.sh`. It deletes the `cowie-*` symlinks and creates
+   fresh `lucy-*` ones in `~/.claude/skills` and `~/.copilot/skills`
+3. In every project, update `CLAUDE.md` and `AGENTS.md`:
+   `~/dear-cowie/AGENTS.md` becomes `~/dear-lucy/AGENTS.md`, and every
+   `cowie-*` skill name becomes `lucy-*`
+4. Remove `~/dear-cowie`
+
+If the hook scripts are installed, they are symlinked from
+`~/dear-cowie/hooks` and keep working until that directory is removed.
+Re-link them from `~/dear-lucy/hooks`, see `hooks/claude-hooks.md`.
+
+## Supported agents
+
+Lucy skills follow the Agent Skills standard (a directory with a
+`SKILL.md`, YAML frontmatter with `name` and `description`, references
+loaded on demand). Any agent that implements the standard can load them.
+Skills are symlinked, not copied: edit once in this repo, every agent
+picks up the change.
+
+| Agent                  | Skills                              | AGENTS.md                          |
+|------------------------|-------------------------------------|------------------------------------|
+| Claude Code            | `~/.claude/skills` (install.sh)     | Via CLAUDE.md pointer (init.sh)    |
+| Microsoft Scout        | `~/.copilot/skills` (install.sh)    | Not supported, wrap as skill       |
+| GitHub Copilot CLI     | `~/.copilot/skills` (shared with Scout) | Not supported                  |
+| Pi (pi.dev)            | Via settings, see below             | Native, global and per project     |
+
+### Claude Code, Scout, Copilot CLI
+
+`./install.sh` symlinks all skills into both `~/.claude/skills` and
+`~/.copilot/skills`. Scout and Copilot CLI share the latter directory
+and auto-discover skills from it. Nothing else needed.
+
+### Pi
+
+Pi can read the Claude skills directory directly. Add to
+`~/.pi/agent/settings.json`:
+
+```json
+{
+  "skills": ["~/.claude/skills"]
+}
+```
+
+Pi loads AGENTS.md natively. For global Lucy rules in every pi session:
+
+```bash
+ln -sfn ~/dear-lucy/AGENTS.md ~/.pi/agent/AGENTS.md
+```
+
+Note: pi's YAML parser is stricter than Claude Code's. A single-line
+`description:` containing a colon breaks it - use a `>-` block scalar
+(all Lucy skills already do).
+
+### What does not port
+
+Enforcement is Claude Code only: hooks (`hooks/claude-hooks.md`) block
+terraform apply, git push and friends at the tool level. Other agents
+get the rules as instructions, not as guardrails. The Makefile and
+pre-commit gates are agent-agnostic and work everywhere.
+
+## Usage
+
+Ask:
+
+```sh
+# Let's Lucy cite the base principles first
+Show me your ground rules
+# or
+Show me your core principles
+# then run a QA test
+Run a QA test
+
+# Or let it write a Terraform module
+
+Create a Terraform module for Azure AI Foundry that:
+- Deploys gpt-4o and gpt-4o-mini models
+- Creates three roles: admin (full access), developer (deploy models), reader (inference only)
+- Uses managed identity, not keys
+
+Follow lucy-terraform guidelines.
+```
+
+## Claude Code hooks (optional)
+
+Add to `~/.claude/settings.json` for automatic rule loading at session start:
+
+```json
+{
+  "hooks": {
+    "SessionStart": [{
+      "matcher": "",
+      "hooks": [{
+        "type": "command",
+        "command": "cat ~/dear-lucy/lucy-core-principles/SKILL.md ~/dear-lucy/lucy-core-principles/references/ground-rules.md"
+      }]
+    }]
+  }
+}
+```
+
+For the blocking gates, `hooks/` ships three tested scripts:
+
+| Script                           | Denies                                        |
+|----------------------------------|-----------------------------------------------|
+| `block-terraform-apply.sh`       | terraform/tofu apply and destroy              |
+| `block-push-to-main.sh`          | git push touching main or master              |
+| `scan-staged-secrets.sh`         | git commit with staged secrets, via gitleaks  |
+
+Install and wiring: `hooks/claude-hooks.md`. They need `jq` on PATH.
+
+## Skills
+
+| Skill                 | Purpose                          |
+|-----------------------|----------------------------------|
+| lucy-core-principles | Ground rules for AI work         |
+| lucy-core-governance | Naming, tagging, change control  |
+| lucy-core-sdlc       | Phase-aware verification         |
+| lucy-core-qa         | Quality and architecture review  |
+| lucy-terraform       | Terraform patterns               |
+| lucy-kubernetes      | K8s, Flux, Helm patterns         |
+| lucy-python          | Python security and style        |
+| lucy-php             | PHP security and style           |
+| lucy-teaching        | Teaching mode, opt-in            |
+| lucy-understand      | Reconstruct decisions as ADRs    |
+
+See `AGENTS.md` for when to load each skill.
+
+## Contributing
+
+The cross-agent rule files are generated, not written:
+
+```
+lucy-core-principles/references/blocking-rules.md   source
+  -> GEMINI.md
+  -> .github/copilot-instructions.md
+  -> .github/instructions/*.instructions.md
+```
+
+Edit the source, then run `make sync-agents`. A pre-commit hook runs
+`make check-sync` and fails the commit if a generated file was edited
+by hand.
+
+## Uninstall
+
+Remove skill symlinks:
+```bash
+rm ~/.claude/skills/lucy-* ~/.copilot/skills/lucy-*
+```
+
+Remove hook scripts:
+```bash
+rm ~/.claude/hooks/block-terraform-apply.sh \
+   ~/.claude/hooks/block-push-to-main.sh \
+   ~/.claude/hooks/scan-staged-secrets.sh
+```
+
+Remove pi integration:
+```bash
+rm ~/.pi/agent/AGENTS.md
+# and remove "~/.claude/skills" from the skills array in ~/.pi/agent/settings.json
+```
+
+Remove from a project:
+```bash
+rm CLAUDE.md .pre-commit-config.yaml
+```
+
+Remove Lucy hooks from `~/.claude/settings.json` if added.
+
+Remove the repo:
+```bash
+rm -rf ~/dear-lucy
+```
