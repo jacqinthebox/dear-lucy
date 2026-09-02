@@ -139,7 +139,7 @@ Most other events write stdout to the debug log only.
       "matcher": "",
       "hooks": [{
         "type": "command",
-        "command": "cat ~/dear-lucy/lucy-core-principles/SKILL.md ~/dear-lucy/lucy-core-principles/references/ground-rules.md"
+        "command": "cat ~/dear-lucy/dear-lucy-core-principles/SKILL.md ~/dear-lucy/dear-lucy-core-principles/references/ground-rules.md"
       }]
     }]
   }

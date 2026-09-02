@@ -1,5 +1,5 @@
 #!/bin/bash
-# Install Lucy skills as global skills for Claude Code and Microsoft Scout
+# Install Dear Lucy skills as global skills for Claude Code and Microsoft Scout
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -11,8 +11,8 @@ install_to() {
   local skills_dir="$1"
   mkdir -p "$skills_dir"
 
-  # Migration: remove symlinks from the previous name
-  for old in "$skills_dir"/cowie-*; do
+  # Migration: remove symlinks from previous names
+  for old in "$skills_dir"/cowie-* "$skills_dir"/lucy-*; do
     if [ -L "$old" ]; then
       rm "$old"
       echo "Removed old symlink $(basename "$old")"
@@ -20,13 +20,13 @@ install_to() {
   done
 
   # Link core skills
-  for d in "$SCRIPT_DIR"/lucy-*/; do
+  for d in "$SCRIPT_DIR"/dear-lucy-*/; do
     name=$(basename "$d")
     ln -sfn "$d" "$skills_dir/$name"
   done
 
   # Link language skills
-  for d in "$SCRIPT_DIR"/languages/lucy-*/; do
+  for d in "$SCRIPT_DIR"/languages/dear-lucy-*/; do
     name=$(basename "$d")
     ln -sfn "$d" "$skills_dir/$name"
   done
