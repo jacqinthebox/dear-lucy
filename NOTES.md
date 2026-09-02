@@ -14,9 +14,9 @@ Every project repo has an AGENTS.md that tells the agent which skills to load:
 # My Project
 
 Load skills:
-- lucy-core-governance
-- lucy-core-principles
-- lucy-terraform
+- dear-lucy-core-governance
+- dear-lucy-core-principles
+- dear-lucy-terraform
 
 Environment codes: dev, acc, prd
 ```
@@ -29,13 +29,13 @@ References load on demand when the agent needs detail.
 ```
 User: "Create a storage account for tfstate"
 
-Agent loads: lucy-core-governance/SKILL.md
+Agent loads: dear-lucy-core-governance/SKILL.md
 Agent sees:  naming pattern, lowercase, hyphens
 Agent produces: satfstatedevwe01
 
 User: "Add lifecycle protection"
 
-Agent loads: lucy-terraform/references/lifecycle.md
+Agent loads: dear-lucy-terraform/references/lifecycle.md
 Agent sees:  prevent_destroy pattern
 Agent applies it
 ```
@@ -84,7 +84,7 @@ Cross-model support achieved via:
 - Checklist format instead of prose
 
 These four are generated from
-`lucy-core-principles/references/blocking-rules.md` by `sync-agents.sh`.
+`dear-lucy-core-principles/references/blocking-rules.md` by `sync-agents.sh`.
 Hand-maintained copies drifted: they lagged two ground rules behind and
 grew a third, competing naming pattern. Generation plus a `make check-sync`
 commit gate is what keeps inline copies honest.
@@ -177,7 +177,7 @@ Real incident: AI ran terraform apply manually without approval,
 corrupting state and bypassing change management.
 Advisory rules are ignored when AI optimises for task completion.
 
-Source: real customer incident, documented in lucy-core-principles/references/ground-rules.md
+Source: real customer incident, documented in dear-lucy-core-principles/references/ground-rules.md
 
 Why the hook scripts are files, not snippets in markdown:
 The first version of `hooks/claude-hooks.md` documented an API that does
@@ -212,7 +212,7 @@ No external mapping needed, experience is the source.
 
 ---
 
-## lucy-core-governance
+## dear-lucy-core-governance
 
 ### Cloud Adoption Framework (CAF)
 Primary anchor for governance decisions.
@@ -265,7 +265,7 @@ https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/considera
 
 ---
 
-## lucy-core-principles
+## dear-lucy-core-principles
 
 ### Why Clean Code + 12 Factor + domain specific
 No single comprehensive coding principles framework exists
@@ -412,10 +412,10 @@ policy-driven governance with deny not modify effects.
 https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/considerations/automation
 
 Validates:
-- Rule 3: everything as code (ground rules in lucy-core-principles)
+- Rule 3: everything as code (ground rules in dear-lucy-core-principles)
 - Rule 6: human in the loop (4-eyes principle)
 - blocking rules over modify (linting/custom/ OPA policies)
-- deny effects over modify effects (lucy-core-governance Azure Policy rule)
+- deny effects over modify effects (dear-lucy-core-governance Azure Policy rule)
 
 ### Linting and formatting
 EditorConfig. Cross-editor formatting configuration.
@@ -442,7 +442,7 @@ Source: analysis of existing frameworks, March 2026
 
 ---
 
-## lucy-core-sdlc
+## dear-lucy-core-sdlc
 
 ### Microsoft Security Development Lifecycle (SDL)
 Primary anchor for SDLC practices.
@@ -573,7 +573,7 @@ https://cyclonedx.org
 
 ---
 
-## lucy-core-qa
+## dear-lucy-core-qa
 
 ### Azure Well-Architected Framework
 Eight pillars applied as quality gates at every SDLC phase.
@@ -583,7 +583,7 @@ https://learn.microsoft.com/en-us/azure/well-architected/
 
 ---
 
-## lucy-understand
+## dear-lucy-understand
 
 ### Why the output is an ADR, not a report
 A report is read once and ages out of date. An ADR attaches the why
@@ -724,7 +724,7 @@ Status: not yet implemented.
 
 ## Assumptions (not yet validated by research)
 
-Lucy prefix on skill folders (lucy-*):
+Lucy prefix on skill folders (dear-lucy-*):
 Ensures skills are grouped together in alphabetical listings.
 Provides clear namespace for the framework.
 

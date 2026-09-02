@@ -17,5 +17,5 @@ repos:
         name: Cross-agent rule files are generated, not edited
         entry: make check-sync
         language: system
-        files: ^(lucy-core-principles/references/blocking-rules\.md|sync-agents\.sh|GEMINI\.md|\.github/)
+        files: ^(dear-lucy-core-principles/references/blocking-rules\.md|sync-agents\.sh|GEMINI\.md|\.github/)
         pass_filenames: false

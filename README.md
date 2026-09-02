@@ -1,4 +1,4 @@
-![Logo](lucy-logo.png)
+![Logo](dear-lucy-logo.png)
 
 # Dear Lucy, an AI Coworker
 
@@ -18,7 +18,7 @@ Lucy is our AI colleague. The name is inspired by [Dear ImGui](https://github.co
 
 ## Prerequisites
 
-Install these tools before using Lucy:
+Install these tools before using Dear Lucy:
 
 | Tool       | Purpose             | Install                                                                              |
 |------------|---------------------|--------------------------------------------------------------------------------------|
@@ -58,23 +58,66 @@ The init script will:
 ## Migrating from Cowie
 
 Cowie was renamed to Lucy. Every skill prefix changed from `cowie-` to
-`lucy-`. On each machine:
+`dear-lucy-`. On each machine:
 
 1. Clone or pull this repo to `~/dear-lucy`
 2. Run `./install.sh`. It deletes the `cowie-*` symlinks and creates
-   fresh `lucy-*` ones in `~/.claude/skills` and `~/.copilot/skills`
+   fresh `dear-lucy-*` ones in `~/.claude/skills` and `~/.copilot/skills`
 3. In every project, update `CLAUDE.md` and `AGENTS.md`:
    `~/dear-cowie/AGENTS.md` becomes `~/dear-lucy/AGENTS.md`, and every
-   `cowie-*` skill name becomes `lucy-*`
+   `cowie-*` skill name becomes `dear-lucy-*`
 4. Remove `~/dear-cowie`
 
 If the hook scripts are installed, they are symlinked from
 `~/dear-cowie/hooks` and keep working until that directory is removed.
 Re-link them from `~/dear-lucy/hooks`, see `hooks/claude-hooks.md`.
 
+### Migrating another Mac
+
+After the Dear Lucy changes are pushed, set up each other machine:
+
+```bash
+cd ~
+git clone git@github.com:jacqinthebox/dear-lucy.git
+cd dear-lucy
+./install.sh
+```
+
+Then update each project to point at Dear Lucy:
+
+```markdown
+See ~/dear-lucy/AGENTS.md
+```
+
+Find old project references before removing them:
+
+```bash
+grep -RIn 'dear-cowie\|cowie-\|lucy-' CLAUDE.md AGENTS.md GEMINI.md .github 2>/dev/null
+```
+
+Replace old skill names such as `lucy-understand` with the new
+`dear-lucy-*` names, for example:
+
+```text
+dear-lucy-understand
+```
+
+If Pi uses a global AGENTS.md symlink, update it:
+
+```bash
+ln -sfn ~/dear-lucy/AGENTS.md ~/.pi/agent/AGENTS.md
+```
+
+If Claude Code has startup hooks in `~/.claude/settings.json`, update old
+paths from `~/dear-cowie/...` or `~/dear-lucy/lucy-core-principles/...`
+to `~/dear-lucy/dear-lucy-core-principles/...`.
+
+Restart Copilot CLI or run `/restart` so it rediscovers the renamed
+skills.
+
 ## Supported agents
 
-Lucy skills follow the Agent Skills standard (a directory with a
+Dear Lucy skills follow the Agent Skills standard (a directory with a
 `SKILL.md`, YAML frontmatter with `name` and `description`, references
 loaded on demand). Any agent that implements the standard can load them.
 Skills are symlinked, not copied: edit once in this repo, every agent
@@ -104,7 +147,7 @@ Pi can read the Claude skills directory directly. Add to
 }
 ```
 
-Pi loads AGENTS.md natively. For global Lucy rules in every pi session:
+Pi loads AGENTS.md natively. For global Dear Lucy rules in every pi session:
 
 ```bash
 ln -sfn ~/dear-lucy/AGENTS.md ~/.pi/agent/AGENTS.md
@@ -112,7 +155,7 @@ ln -sfn ~/dear-lucy/AGENTS.md ~/.pi/agent/AGENTS.md
 
 Note: pi's YAML parser is stricter than Claude Code's. A single-line
 `description:` containing a colon breaks it - use a `>-` block scalar
-(all Lucy skills already do).
+(all Dear Lucy skills already do).
 
 ### What does not port
 
@@ -126,7 +169,7 @@ pre-commit gates are agent-agnostic and work everywhere.
 Ask:
 
 ```sh
-# Let's Lucy cite the base principles first
+# Let.s Dear Lucy cite the base principles first
 Show me your ground rules
 # or
 Show me your core principles
@@ -140,7 +183,7 @@ Create a Terraform module for Azure AI Foundry that:
 - Creates three roles: admin (full access), developer (deploy models), reader (inference only)
 - Uses managed identity, not keys
 
-Follow lucy-terraform guidelines.
+Follow dear-lucy-terraform guidelines.
 ```
 
 ## Claude Code hooks (optional)
@@ -154,7 +197,7 @@ Add to `~/.claude/settings.json` for automatic rule loading at session start:
       "matcher": "",
       "hooks": [{
         "type": "command",
-        "command": "cat ~/dear-lucy/lucy-core-principles/SKILL.md ~/dear-lucy/lucy-core-principles/references/ground-rules.md"
+        "command": "cat ~/dear-lucy/dear-lucy-core-principles/SKILL.md ~/dear-lucy/dear-lucy-core-principles/references/ground-rules.md"
       }]
     }]
   }
@@ -175,16 +218,16 @@ Install and wiring: `hooks/claude-hooks.md`. They need `jq` on PATH.
 
 | Skill                 | Purpose                          |
 |-----------------------|----------------------------------|
-| lucy-core-principles | Ground rules for AI work         |
-| lucy-core-governance | Naming, tagging, change control  |
-| lucy-core-sdlc       | Phase-aware verification         |
-| lucy-core-qa         | Quality and architecture review  |
-| lucy-terraform       | Terraform patterns               |
-| lucy-kubernetes      | K8s, Flux, Helm patterns         |
-| lucy-python          | Python security and style        |
-| lucy-php             | PHP security and style           |
-| lucy-teaching        | Teaching mode, opt-in            |
-| lucy-understand      | Reconstruct decisions as ADRs    |
+| dear-lucy-core-principles | Ground rules for AI work         |
+| dear-lucy-core-governance | Naming, tagging, change control  |
+| dear-lucy-core-sdlc       | Phase-aware verification         |
+| dear-lucy-core-qa         | Quality and architecture review  |
+| dear-lucy-terraform       | Terraform patterns               |
+| dear-lucy-kubernetes      | K8s, Flux, Helm patterns         |
+| dear-lucy-python          | Python security and style        |
+| dear-lucy-php             | PHP security and style           |
+| dear-lucy-teaching        | Teaching mode, opt-in            |
+| dear-lucy-understand      | Reconstruct decisions as ADRs    |
 
 See `AGENTS.md` for when to load each skill.
 
@@ -193,7 +236,7 @@ See `AGENTS.md` for when to load each skill.
 The cross-agent rule files are generated, not written:
 
 ```
-lucy-core-principles/references/blocking-rules.md   source
+dear-lucy-core-principles/references/blocking-rules.md   source
   -> GEMINI.md
   -> .github/copilot-instructions.md
   -> .github/instructions/*.instructions.md
@@ -207,7 +250,7 @@ by hand.
 
 Remove skill symlinks:
 ```bash
-rm ~/.claude/skills/lucy-* ~/.copilot/skills/lucy-*
+rm ~/.claude/skills/dear-lucy-* ~/.copilot/skills/dear-lucy-*
 ```
 
 Remove hook scripts:

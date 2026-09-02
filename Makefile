@@ -27,7 +27,7 @@ check-sync:
 	after=$$(cat $(GENERATED) | shasum); \
 	if [ "$$before" != "$$after" ]; then \
 		echo "Generated agent files were edited by hand and have been regenerated."; \
-		echo "Put the change in lucy-core-principles/references/blocking-rules.md, then re-stage."; \
+		echo "Put the change in dear-lucy-core-principles/references/blocking-rules.md, then re-stage."; \
 		exit 1; \
 	fi; \
 	echo "Agent files in sync"
