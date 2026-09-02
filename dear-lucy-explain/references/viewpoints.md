@@ -2,13 +2,13 @@
 name: viewpoints
 description: >-
   What counts as a decision, per viewpoint and per stack. Loaded on
-  demand by dear-lucy-understand, only the stacks inside the boundary.
+  demand by dear-lucy-explain, only the stacks inside the boundary.
   Internal Dear Lucy convention, no external source.
 ---
 
 # Viewpoints by stack
 
-Two axes. Four viewpoints ask the question, seven stacks set the
+Two axes. Four viewpoints ask the question, each stack sets the
 language it is asked in.
 
 | Viewpoint  | Asks                                                   |
@@ -35,6 +35,17 @@ Parameters belong to flow. The trace format is in SKILL.md.
 | technology | dependency and version choice, typing, package layout, framework      |
 
 Detail: dear-lucy-python.
+
+## TypeScript
+
+| Viewpoint  | Candidate decisions                                                   |
+|------------|-----------------------------------------------------------------------|
+| flow       | async boundaries, promise handling, event flow, state propagation, module side effects |
+| operations | configuration precedence, logging, retries, timeouts, build and runtime split |
+| security   | input validation, escaping, dependency trust, token handling, browser/server boundary |
+| technology | framework, package manager, module format, strictness, typing strategy |
+
+Detail: dear-lucy-typescript.
 
 ## Terraform
 
