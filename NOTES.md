@@ -583,7 +583,7 @@ https://learn.microsoft.com/en-us/azure/well-architected/
 
 ---
 
-## dear-lucy-understand
+## dear-lucy-explain
 
 ### Why the output is an ADR, not a report
 A report is read once and ages out of date. An ADR attaches the why
@@ -632,9 +632,15 @@ An ungated grill tests a baseline the human deliberately skipped by
 generating the code fast, which makes the skill something to avoid.
 It confirms only what the pass already explained.
 
-### Why disable-model-invocation
-The pass is expensive and reads a bounded set the human chooses. It
-runs when asked, not when a keyword matches.
+### Why the skill is named explain
+The human goal is not to understand a tool. The goal is for the agent
+to explain generated code, its flow, decisions, risks and reading path.
+The name `dear-lucy-explain` matches that action.
+
+### Why deliberate invocation remains
+The pass is expensive and reads a bounded set. It runs when asked, and
+defaults to uncommitted changes against `HEAD` when no boundary is
+given.
 
 ### Sources
 
@@ -691,6 +697,30 @@ https://docs.astral.sh/uv/
 Bandit - Security linter
 https://bandit.readthedocs.io/
 
+### TypeScript
+
+TypeScript documentation.
+https://www.typescriptlang.org/docs/
+
+TypeScript strict mode.
+https://www.typescriptlang.org/tsconfig/strict
+
+typescript-eslint setup and recommended configs.
+https://typescript-eslint.io/getting-started/
+https://typescript-eslint.io/users/configs/
+
+Backstage documentation.
+https://backstage.io/docs/
+
+Backstage Software Catalog model extension.
+https://backstage.io/docs/features/software-catalog/extending-the-model/
+
+OWASP Node.js Docker Cheat Sheet.
+https://cheatsheetseries.owasp.org/cheatsheets/NodeJS_Docker_Cheat_Sheet.html
+
+OWASP JavaScript Security Cheat Sheet.
+https://cheatsheetseries.owasp.org/cheatsheets/DOM_based_XSS_Prevention_Cheat_Sheet.html
+
 ### PHP
 
 PSR-12 - PHP Coding Standard
@@ -716,7 +746,6 @@ https://cheatsheetseries.owasp.org/cheatsheets/PHP_Configuration_Cheat_Sheet.htm
 | github-actions | Secrets, OIDC, reusable workflows | https://docs.github.com/en/actions/security-guides |
 | azure-pipelines | Templates, environments, service connections | https://learn.microsoft.com/en-us/azure/devops/pipelines |
 | go | Error handling, modules, golangci-lint | https://go.dev/doc/effective_go, https://golangci-lint.run |
-| typescript | Strict mode, ESLint, no any | https://www.typescriptlang.org/docs, https://typescript-eslint.io |
 
 Status: not yet implemented.
 

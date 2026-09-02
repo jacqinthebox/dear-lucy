@@ -19,6 +19,14 @@ install_to() {
     fi
   done
 
+  # Migration: remove renamed Dear Lucy skills
+  for old in "$skills_dir"/dear-lucy-understand; do
+    if [ -L "$old" ]; then
+      rm "$old"
+      echo "Removed old symlink $(basename "$old")"
+    fi
+  done
+
   # Link core skills
   for d in "$SCRIPT_DIR"/dear-lucy-*/; do
     name=$(basename "$d")

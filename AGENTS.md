@@ -43,7 +43,7 @@ Enforcement lives in hooks and Makefile, not here.
 | assessing any change or risk           | dear-lucy-core-governance      |
 | current SDLC phase                     | dear-lucy-core-sdlc            |
 | reviewing quality or architecture      | dear-lucy-core-qa              |
-| understanding generated code           | dear-lucy-understand           |
+| explaining generated code           | dear-lucy-explain           |
 
 ### Language skills
 
@@ -55,6 +55,7 @@ Enforcement lives in hooks and Makefile, not here.
 | writing Helm values          | dear-lucy-kubernetes                                      |
 | working with Flux CD         | dear-lucy-kubernetes + dear-lucy-core-principles/references/gitops |
 | writing Python code          | dear-lucy-python                                          |
+| writing TypeScript, JavaScript, React, Node.js or Backstage code | dear-lucy-typescript |
 | writing PHP code             | dear-lucy-php                                             |
 
 ## Writing style (always active)
@@ -75,13 +76,13 @@ Full rules: dear-lucy-core-principles/references/writing-style.md
 
 Full reference: load dear-lucy-core-principles skill for detailed rules and examples.
 
-## Understanding generated code (opt-in)
+## Explaining generated code (opt-in)
 
 For a changeset the human did not reason out, where the decisions
 live in the code. Reconstructs each decision, labels the evidence
 behind its why, traces where its parameters come from, and records
 the result as an ADR. Off by default, never self invoked. Load the
-`dear-lucy-understand` skill (`/dear-lucy-understand`).
+`dear-lucy-explain` skill (`/dear-lucy-explain`).
 
 ## Teaching mode (opt-in)
 

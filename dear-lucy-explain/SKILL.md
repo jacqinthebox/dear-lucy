@@ -1,14 +1,13 @@
 ---
-name: dear-lucy-understand
+name: dear-lucy-explain
 description: >-
   Reconstruct the decisions inside code that was generated fast, and
   record each why as an ADR. Load when the decisions live in the code
-  and not in the human's head. Covers Python, Terraform, pipelines,
-  .NET, Bash, Kubernetes and OpenShift. Invoke deliberately.
-disable-model-invocation: true
+  and not in the human's head. Covers Python, TypeScript, Terraform,
+  pipelines, .NET, Bash, Kubernetes and OpenShift. Invoke deliberately.
 ---
 
-# Understand generated code
+# Explain generated code
 
 A changeset exists that the human did not reason out. The decisions
 are in the code. This skill reads that code, reconstructs each
@@ -19,14 +18,19 @@ not been given the means to answer.
 
 ## Scope
 
-Read a bounded set. Never the whole repository. Two modes:
+Read a bounded set. Never the whole repository. Three modes:
 
 | Mode | Boundary                                          | Use when                                    |
 |------|---------------------------------------------------|---------------------------------------------|
 | ref  | the diff since a git ref, tag or known commit     | the generation is recent, the ref is known  |
+| file | one file, for example Python or TypeScript        | the user wants to understand one entry point |
 | path | one component, service or directory               | the code predates any useful history        |
 
-Ask for the boundary if the human has not given one. See Rule 1.
+Default boundary: current uncommitted changes against `HEAD`.
+If the human names one file, that file is the boundary. Follow
+references only when needed to explain that file's decisions.
+Ask for the boundary only when there are no uncommitted changes and
+the human did not name a ref, file or path. See Rule 1.
 
 Reading may follow a reference out of the boundary when a decision
 cannot be explained without it. Record what was read.
@@ -42,7 +46,7 @@ to list what exists, and `trace_path` to follow call chains.
 
 Fallback, and for anything the graph does not resolve: read the files.
 
-The graph recognises the file types of all seven stacks, but the depth
+The graph recognises the file types of all stacks, but the depth
 it extracts differs per language. Treat it as discovery, not as proof.
 Every decision it surfaces is confirmed by reading the code before it
 reaches an ADR. See Rule 7.
@@ -96,7 +100,7 @@ container for the other three.
 | Axis      | Values                                                                     |
 |-----------|----------------------------------------------------------------------------|
 | Viewpoint | flow, operations, security, technology                                     |
-| Stack     | Python, Terraform, pipelines, .NET, Bash, Kubernetes, OpenShift            |
+| Stack     | Python, TypeScript, Terraform, pipelines, .NET, Bash, Kubernetes, OpenShift |
 
 What counts as a decision in each cell: references/viewpoints.md.
 Load only the stacks present in the boundary.
@@ -137,6 +141,32 @@ a hop is a security finding. Two defaults that disagree is a
 correctness finding. The other viewpoints read this trace rather than
 building their own.
 
+## Code flow output
+
+Return code flow as a short map before the ADR list. The map is for
+human orientation: what starts where, what calls what, where values
+enter, and where the important side effects happen.
+
+Use this shape:
+
+1. **Flow summary**: 3-6 steps from entry point to outcome.
+2. **Entry points**: commands, scripts, controllers, jobs, webhooks or
+   pipelines that start the flow.
+3. **Parameter trace**: the table from "Flow: the parameter trace".
+4. **Decision points**: branches, defaults, ownership boundaries and
+   provider/platform constraints that change behavior.
+5. **Side effects**: resources created, files written, external APIs
+   called, cluster objects changed, or state modified.
+6. **Failure points**: where the flow can stop, retry, drift or become
+   unsafe.
+
+Keep it bounded. If the flow is large, split it by scenario and name
+the scenario, for example bootstrap, release, recovery or cleanup.
+Do not merge unrelated flows into one diagram-shaped answer.
+
+Use Mermaid only when it makes the flow easier to read. The text map
+is required; diagrams are optional.
+
 ## Risk labels
 
 Every risk carries one label and names its file and line.
@@ -174,6 +204,33 @@ reconstructed decision. Only the human moves it to `accepted`.
 An ADR whose why is labelled `none found` is still written. It
 records that the decision exists and that no reason was found.
 
+## Reading advice
+
+After the ADRs are written, give the human a short reading path.
+The purpose is to reduce overwhelm: what to read first, what to
+skim, and what can wait.
+
+The reading advice must be ordered by dependency, not by filename.
+Start with the document or ADR that unlocks the most understanding.
+Then add the next documents only when they explain a decision that
+depends on the earlier one.
+
+Use three groups:
+
+| Group      | Meaning                                                     |
+|------------|-------------------------------------------------------------|
+| Read first | the smallest set needed to understand the generated change  |
+| Read next  | useful context once the first group is understood           |
+| Can wait   | reference material, edge cases, or follow-up detail         |
+
+For each item, include one sentence answering: why this now?
+
+Keep it short. Prefer 3-7 total items. If there are more documents
+than that, collapse them into a theme and name representative files.
+
+End with one recommended first action, for example: read one ADR,
+open one sequence diagram, or trace one parameter from origin to use.
+
 ## Check understanding, optional and gated
 
 Offer only after the ADRs are written. Every question must map to
@@ -191,5 +248,5 @@ For learner tone rather than peer tone, load dear-lucy-teaching.
 
 The pass is complete when every non-trivial decision has six fields,
 every why has a label, every parameter has a trace row, every risk
-has a file and line, every decision has an ADR, and coverage is
-stated.
+has a file and line, code flow is returned, every decision has an ADR,
+reading advice is given, and coverage is stated.

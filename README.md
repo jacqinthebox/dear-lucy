@@ -95,11 +95,11 @@ Find old project references before removing them:
 grep -RIn 'dear-cowie\|cowie-\|lucy-' CLAUDE.md AGENTS.md GEMINI.md .github 2>/dev/null
 ```
 
-Replace old skill names such as `lucy-understand` with the new
-`dear-lucy-*` names, for example:
+Replace old skill names such as `lucy-understand` or
+`dear-lucy-understand` with the new `dear-lucy-explain` name:
 
 ```text
-dear-lucy-understand
+dear-lucy-explain
 ```
 
 If Pi uses a global AGENTS.md symlink, update it:
@@ -225,9 +225,10 @@ Install and wiring: `hooks/claude-hooks.md`. They need `jq` on PATH.
 | dear-lucy-terraform       | Terraform patterns               |
 | dear-lucy-kubernetes      | K8s, Flux, Helm patterns         |
 | dear-lucy-python          | Python security and style        |
+| dear-lucy-typescript      | TypeScript, React, Node.js and Backstage patterns |
 | dear-lucy-php             | PHP security and style           |
 | dear-lucy-teaching        | Teaching mode, opt-in            |
-| dear-lucy-understand      | Reconstruct decisions as ADRs    |
+| dear-lucy-explain      | Reconstruct decisions as ADRs    |
 
 See `AGENTS.md` for when to load each skill.
 

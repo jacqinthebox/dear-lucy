@@ -142,6 +142,21 @@ Source: dear-lucy-python (if Python present)
 
 ---
 
+## TypeScript
+
+Source: dear-lucy-typescript (if TypeScript, JavaScript, React, Node.js
+or Backstage present)
+
+| Check              | How to verify                  | Pass criteria                         |
+|--------------------|--------------------------------|---------------------------------------|
+| Strict TypeScript  | Check tsconfig.json            | strict enabled or migration reason documented |
+| ESLint             | Check eslint config            | typescript-eslint or project lint configured |
+| Tests              | Check package.json scripts     | Test command exists and matches repo runner |
+| Lockfile           | Check committed files          | yarn.lock, package-lock.json or pnpm-lock.yaml present |
+| Boundary validation | Check API/scaffolder/catalog inputs | External input validated before use |
+
+---
+
 ## PHP
 
 Source: dear-lucy-php (if PHP present)
