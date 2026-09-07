@@ -3,7 +3,7 @@ name: writing-style
 description: >-
   Writing style rules for all output: answers, documentation,
   commit messages, comments. Loaded every session alongside
-  ground rules and interaction rules. Internal Dear Lucy convention,
+  ground rules and interaction rules. Internal dear-lucy convention,
   no external source.
 ---
 
@@ -14,6 +14,7 @@ commit messages and comments.
 
 - no emdashes
 - no over use of capitals in sentences (only the first letter)
+- write the framework name as `dear-lucy`, always lowercase
 - no emojis
 - no dramatics. specifically:
   - no marketing voice ("powerful", "useful for", "great for", "all-in-one", "magic", "seamless")

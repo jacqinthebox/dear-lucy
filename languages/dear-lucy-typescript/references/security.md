@@ -54,7 +54,7 @@ put privileged calls or tokens in frontend plugins.
 ## Dependency risk
 
 Keep the lockfile committed and review dependency changes. High and
-critical dependency findings follow Dear Lucy security gates.
+critical dependency findings follow dear-lucy security gates.
 
 Prefer maintained packages already used in the repo. Add a new dependency
 only when it removes more risk or complexity than it adds.

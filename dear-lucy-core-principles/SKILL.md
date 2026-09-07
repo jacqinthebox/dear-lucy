@@ -14,7 +14,7 @@ every project.
 Every reference file that makes an external claim ends with a Sources
 table: claims mapped to verified authoritative URLs with a checked date.
 When giving advice, cite from these tables. Files documenting an
-internal Dear Lucy convention declare that in their frontmatter instead.
+internal dear-lucy convention declare that in their frontmatter instead.
 See Rule 11 in references/ground-rules.md.
 
 ## Ground rules

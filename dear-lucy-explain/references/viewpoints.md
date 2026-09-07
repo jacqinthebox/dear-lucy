@@ -3,7 +3,7 @@ name: viewpoints
 description: >-
   What counts as a decision, per viewpoint and per stack. Loaded on
   demand by dear-lucy-explain, only the stacks inside the boundary.
-  Internal Dear Lucy convention, no external source.
+  Internal dear-lucy convention, no external source.
 ---
 
 # Viewpoints by stack

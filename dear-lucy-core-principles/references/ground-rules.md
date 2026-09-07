@@ -3,7 +3,7 @@ name: ground-rules
 description: >-
   Ground rules for AI assisted work. Load at the start of every
   session, project, or stack. These rules exist because AI gets
-  these wrong without them. Internal Dear Lucy convention, no external
+  these wrong without them. Internal dear-lucy convention, no external
   source.
 ---
 
@@ -106,7 +106,8 @@ Released under semver, or has release automation that reads the log:
 No semver, no release automation: a short imperative subject is enough.
 Conventional commits buy nothing there.
 
-Never add a co-author trailer. Never add the agent's name.
+Add a co-author trailer or the agent's name only when the human explicitly
+requests that attribution.
 Never force push to main.
 Never push without checks passing.
 
@@ -166,7 +167,7 @@ Every lucy reference file that makes an external claim ends with a
 Sources table mapping its claims to verified URLs with a checked date.
 Keep it current: a dead link or stale claim is drift, and drift is a bug.
 
-Files that document an internal Dear Lucy convention have no external
+Files that document an internal dear-lucy convention have no external
 authority to cite. They declare that in their frontmatter instead:
 ground-rules, interaction, writing-style, blocking-rules.
 

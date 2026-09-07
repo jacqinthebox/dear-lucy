@@ -68,12 +68,12 @@ ALL=(
 mkdir -p "$SCRIPT_DIR/.github/instructions"
 
 write "GEMINI.md" \
-  "Dear Lucy - AI Coworker Instructions" \
+  "dear-lucy - AI Coworker Instructions" \
   "$FULL_INTRO" \
   "${ALL[@]}"
 
 write ".github/copilot-instructions.md" \
-  "Dear Lucy - AI Coworker Instructions" \
+  "dear-lucy - AI Coworker Instructions" \
   "$FULL_INTRO" \
   "${ALL[@]}"
 

@@ -1,6 +1,6 @@
 ![Logo](dear-lucy-logo.png)
 
-# Dear Lucy, an AI Coworker
+# dear-lucy, an AI Coworker
 
 This repository is made by humans, for humans.
 Lucy is our AI colleague. The name is inspired by [Dear ImGui](https://github.com/ocornut/imgui).
@@ -18,7 +18,7 @@ Lucy is our AI colleague. The name is inspired by [Dear ImGui](https://github.co
 
 ## Prerequisites
 
-Install these tools before using Dear Lucy:
+Install these tools before using dear-lucy:
 
 | Tool       | Purpose             | Install                                                                              |
 |------------|---------------------|--------------------------------------------------------------------------------------|
@@ -74,7 +74,7 @@ Re-link them from `~/dear-lucy/hooks`, see `hooks/claude-hooks.md`.
 
 ### Migrating another Mac
 
-After the Dear Lucy changes are pushed, set up each other machine:
+After the dear-lucy changes are pushed, set up each other machine:
 
 ```bash
 cd ~
@@ -83,7 +83,7 @@ cd dear-lucy
 ./install.sh
 ```
 
-Then update each project to point at Dear Lucy:
+Then update each project to point at dear-lucy:
 
 ```markdown
 See ~/dear-lucy/AGENTS.md
@@ -117,7 +117,7 @@ skills.
 
 ## Supported agents
 
-Dear Lucy skills follow the Agent Skills standard (a directory with a
+dear-lucy skills follow the Agent Skills standard (a directory with a
 `SKILL.md`, YAML frontmatter with `name` and `description`, references
 loaded on demand). Any agent that implements the standard can load them.
 Skills are symlinked, not copied: edit once in this repo, every agent
@@ -147,7 +147,7 @@ Pi can read the Claude skills directory directly. Add to
 }
 ```
 
-Pi loads AGENTS.md natively. For global Dear Lucy rules in every pi session:
+Pi loads AGENTS.md natively. For global dear-lucy rules in every pi session:
 
 ```bash
 ln -sfn ~/dear-lucy/AGENTS.md ~/.pi/agent/AGENTS.md
@@ -155,7 +155,7 @@ ln -sfn ~/dear-lucy/AGENTS.md ~/.pi/agent/AGENTS.md
 
 Note: pi's YAML parser is stricter than Claude Code's. A single-line
 `description:` containing a colon breaks it - use a `>-` block scalar
-(all Dear Lucy skills already do).
+(all dear-lucy skills already do).
 
 ### What does not port
 
@@ -169,7 +169,7 @@ pre-commit gates are agent-agnostic and work everywhere.
 Ask:
 
 ```sh
-# Let.s Dear Lucy cite the base principles first
+# Let.s dear-lucy cite the base principles first
 Show me your ground rules
 # or
 Show me your core principles
