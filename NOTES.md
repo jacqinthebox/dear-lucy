@@ -440,6 +440,25 @@ when AI writes the code. This is the gap Lucy fills.
 
 Source: analysis of existing frameworks, March 2026
 
+### Agent attribution in commits
+
+Commits contain no agent name or co-author trailer by default. Agent
+attribution is added only when the human explicitly requests it.
+
+Decision: Jacqueline, September 3, 2026
+
+### Interactive editor
+
+Use `vim` for interactive file editing. Never recommend `nano`.
+
+Decision: Jacqueline, September 3, 2026
+
+### Framework name
+
+Write `dear-lucy` in lowercase. Never capitalize `dear`.
+
+Decision: Jacqueline, September 3, 2026
+
 ---
 
 ## dear-lucy-core-sdlc

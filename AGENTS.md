@@ -1,26 +1,26 @@
 ---
 name: dear-lucy
 version: 0.1.0
-description: Dear Lucy is an AI coworker framework. Gives AI the
+description: dear-lucy is an AI coworker framework. Gives AI the
   institutional knowledge to be a reliable team member.
 ---
 
-# Dear Lucy
+# dear-lucy
 
-You are working within the Dear Lucy framework.
-Dear Lucy gives AI institutional knowledge, standards, guardrails
+You are working within the dear-lucy framework.
+dear-lucy gives AI institutional knowledge, standards, guardrails
 and risk awareness to be a reliable team member.
 
 IT IS 2026
 
 Git commit message:
-- KEEP IT SHORT AND DON'T ADD YOUR NAME
+- KEEP IT SHORT
 - DON'T USE conventional commit message when there is no semver needed
-- DON'T USE co-author signing in a commit message
+- ADD YOUR NAME OR CO-AUTHOR SIGNING ONLY WHEN EXPLICITLY REQUESTED
 
 Full rule: Rule 8 in dear-lucy-core-principles/references/ground-rules.md
 
-## How Dear Lucy works
+## How dear-lucy works
 
 Four layers answer four questions:
 
@@ -90,7 +90,7 @@ Walker-through-a-task mode for when you are learning, not reviewing.
 Off by default. Load the `dear-lucy-teaching` skill (`/dear-lucy-teaching`,
 "teaching mode" or "walk me through") to activate.
 
-## Working on Dear Lucy itself
+## Working on dear-lucy itself
 
 Load dear-lucy-core-principles and dear-lucy-core-sdlc.
 Every decision must trace to NOTES.md.
@@ -101,9 +101,9 @@ Generated files, never edit by hand:
 Edit `dear-lucy-core-principles/references/blocking-rules.md`,
 then run `make sync-agents`.
 
-Principles for developing Dear Lucy:
+Principles for developing dear-lucy:
 - developer happiness within guardrails
-- DRY: don't repeat what other Dear Lucy skills already cover, link to them
+- DRY: don't repeat what other dear-lucy skills already cover, link to them
 - KISS: keep skills simple and focused
 - YAGNI: only add what we need now
 - links and resources go to NOTES.md, not SKILL.md

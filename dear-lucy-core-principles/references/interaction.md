@@ -90,6 +90,10 @@ Commands must be typeable and readable by a human.
 Prefer describe-then-eyeball over clever one-liners.
 No jsonpath acrobatics when a plain command and a look will do.
 
+## Editor
+
+Use `vim` for interactive file editing. Never recommend `nano`.
+
 ## Snippets name their location
 
 Every code snippet states its repo and file path.

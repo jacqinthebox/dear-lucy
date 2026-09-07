@@ -3,7 +3,7 @@ name: blocking-rules
 description: >-
   Canonical checklist form of the blocking rules. Source for the
   generated agent files (GEMINI.md, .github/copilot-instructions.md,
-  .github/instructions/). Internal Dear Lucy convention, no external source.
+  .github/instructions/). Internal dear-lucy convention, no external source.
 ---
 
 # Blocking rules
@@ -128,8 +128,8 @@ Keep the subject short. Match the repository.
 - [ ] Repository released under semver: use `<type>(<scope>): <description>`
       with types feat, fix, docs, chore, refactor
 - [ ] No semver, no release automation: a short imperative subject is enough
-- [ ] Never add a co-author trailer
-- [ ] Never add the agent's name
+- [ ] Add a co-author trailer or the agent's name only when the human
+      explicitly requests that attribution
 - [ ] Never force push to main
 - [ ] Never push without checks passing
 
