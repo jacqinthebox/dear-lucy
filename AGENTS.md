@@ -76,6 +76,12 @@ Full rules: dear-lucy-core-principles/references/writing-style.md
 
 Full reference: load dear-lucy-core-principles skill for detailed rules and examples.
 
+## Agent working documents
+
+Put disposable agent-generated notes, plans and reports in `local-docs/`.
+Required project documentation, ADRs and user-requested deliverables belong in
+the project's normal documentation locations.
+
 ## Explaining generated code (opt-in)
 
 For a changeset the human did not reason out, where the decisions
