@@ -21,6 +21,44 @@ Load skills:
 Environment codes: dev, acc, prd
 ```
 
+`init.sh` runs its `main` function in a subshell. It returns failures without
+changing the caller's working directory or shell options when sourced in Bash.
+The caller's own errexit setting still applies to a failing source command.
+File writes and hook installation failures are checked explicitly; missing or
+invalid stack selections fail instead of silently choosing a configuration.
+Setup inside a Git working tree targets the Git root, including `.git` files.
+Non-Git directories are supported as workspace roots: Lucy instructions are
+created there, while repository-specific pre-commit configuration is skipped.
+Both `AGENTS.md` and `CLAUDE.md` receive references to the actual installation
+directory, preserving existing project instructions.
+Git repositories receive an idempotent `.gitignore` section for local AI
+instructions, tool state and `local-docs/`. The latter is the default location
+for disposable agent working documents, not required project documentation.
+Setup also adds missing JetBrains and macOS ignore patterns, using this
+repository's `.gitignore` as the baseline. Existing entries are preserved;
+repeated initialization does not add duplicate patterns or section headings.
+
+### Cross-agent installation
+
+Global instructions are symlinked to the canonical `AGENTS.md` for Pi, Copilot
+CLI and Codex. Skills go into the existing Claude/Copilot directories and the
+shared `~/.agents/skills` location for Pi and Codex. Existing personal files and
+conflicting symlinks are never replaced; warnings identify incomplete integration.
+Codex and Copilot profile directory overrides are respected. Instruction
+overrides are reported, not changed. These are local project design decisions.
+
+Regression tests use Bash and Git, with a pre-commit stub and isolated home.
+`make test` and the setup pre-commit hook exercise the same tests without new
+test dependencies or modifications to personal agent configuration.
+
+| Claim                              | Source                                                                                                      | Checked    |
+|------------------------------------|-------------------------------------------------------------------------------------------------------------|------------|
+| Codex global and project guidance  | https://developers.openai.com/codex/guides/agents-md/                                                          | 2026-09-08 |
+| Codex shared user skill directory  | https://developers.openai.com/codex/skills/                                                                   | 2026-09-08 |
+| Pi instruction discovery           | https://github.com/badlogic/pi-mono/blob/main/packages/coding-agent/README.md#context-files                    | 2026-09-08 |
+| Pi shared skill discovery          | https://github.com/badlogic/pi-mono/blob/main/packages/coding-agent/docs/skills.md#locations                    | 2026-09-08 |
+| Copilot global and project guidance| https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions                | 2026-09-08 |
+
 ### Skill loading
 Agent reads SKILL.md files first (short, essential rules).
 References load on demand when the agent needs detail.

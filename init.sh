@@ -1,12 +1,26 @@
 #!/bin/bash
-# Initialize Lucy in a project
-#
-# Hook revisions below are pinned. Pinning is deliberate, staleness is not:
-# re-check them against the upstream releases when they age.
-# Last checked: 2026-07-29
-set -e
 
-LUCY_DIR="$(cd "$(dirname "$0")" && pwd)"
+append_gitignore_section() {
+    local marker="$1" pattern
+    shift
+
+    for pattern in "$@"; do
+        if [ -f .gitignore ] && grep -Fqx -- "$pattern" .gitignore; then
+            continue
+        fi
+        if [ ! -f .gitignore ] || ! grep -Fqx -- "$marker" .gitignore; then
+            printf '\n%s\n' "$marker" >> .gitignore || return 1
+        fi
+        printf '%s\n' "$pattern" >> .gitignore || return 1
+    done
+}
+
+main() (
+local RED GREEN YELLOW NC
+local SKIP_PRECOMMIT LUCY_REF choice_input c script_dir repo_root instructions config work_tree
+local has_terraform has_python has_js has_kubernetes has_php
+local checkov_frameworks pattern tracked_ai_files
+local -a choices AI_GITIGNORE_PATTERNS LOCAL_GITIGNORE_PATTERNS
 
 # Colors
 RED='\033[0;31m'
@@ -18,41 +32,42 @@ echo "Lucy project setup"
 echo "==================="
 echo ""
 
-# Check we're in a git repo
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)" || return 1
+if [ ! -f "$script_dir/AGENTS.md" ]; then
+    printf 'Error: Lucy instructions not found at %s/AGENTS.md\n' "$script_dir" >&2
+    return 1
+fi
+if ! command -v git >/dev/null 2>&1; then
+    echo "Error: Git is required to detect repository boundaries." >&2
+    return 1
+fi
+
+# Check whether the current directory belongs to a git work tree
 SKIP_PRECOMMIT=false
-if [ ! -d ".git" ]; then
-    echo -e "${YELLOW}Not a git repository.${NC}"
-    echo ""
-    echo "  1) Initialize git here (git init)"
-    echo "  2) Create CLAUDE.md only (skip pre-commit)"
-    echo "  3) Exit"
-    echo ""
-    read -p "Choice [1-3]: " git_choice
-    case "$git_choice" in
-        1)
-            git init
-            echo -e "${GREEN}Initialized git repository${NC}"
-            echo ""
-            ;;
-        2)
-            SKIP_PRECOMMIT=true
-            ;;
-        3)
-            echo "Exiting."
-            exit 0
-            ;;
-        *)
-            echo -e "${RED}Invalid choice${NC}"
-            exit 1
-            ;;
-    esac
+if work_tree="$(LC_ALL=C git rev-parse --is-inside-work-tree 2>&1)"; then
+    if [ "$work_tree" != true ]; then
+        echo "Error: Initialize Lucy in a working tree, not Git metadata." >&2
+        return 1
+    fi
+    repo_root="$(git rev-parse --show-toplevel)" || return 1
+    cd -- "$repo_root" || return 1
+    printf 'Repository setup: %s\n' "$repo_root"
+elif [ "$(git --git-dir=. rev-parse --is-bare-repository 2>/dev/null)" = true ]; then
+    echo "Error: Initialize Lucy in a working tree, not a bare repository." >&2
+    return 1
+elif [[ "$work_tree" == "fatal: not a git repository"* ]]; then
+    SKIP_PRECOMMIT=true
+    echo -e "${YELLOW}Not a git repository; repository hooks will be skipped.${NC}"
+else
+    printf 'Error: Cannot determine repository boundaries:\n%s\n' "$work_tree" >&2
+    return 1
 fi
 
 # Check pre-commit is installed (only if we need it)
 if [ "$SKIP_PRECOMMIT" = false ]; then
     if ! command -v pre-commit &> /dev/null; then
         echo -e "${RED}Error: pre-commit not installed. Run: brew install pre-commit${NC}"
-        exit 1
+        return 1
     fi
 
     # Check gitleaks is installed
@@ -61,22 +76,79 @@ if [ "$SKIP_PRECOMMIT" = false ]; then
     fi
 fi
 
-# 1. Create or update CLAUDE.md
-LUCY_REF="See ~/dear-lucy/AGENTS.md"
-if [ -f "CLAUDE.md" ]; then
-    if grep -q "dear-lucy/AGENTS.md" CLAUDE.md; then
-        echo -e "${YELLOW}CLAUDE.md already references Lucy, skipping${NC}"
+# 1. Create cross-agent instructions and retain Claude compatibility
+LUCY_REF="See $script_dir/AGENTS.md"
+for instructions in AGENTS.md CLAUDE.md; do
+    if [ "$instructions" -ef "$script_dir/AGENTS.md" ]; then
+        printf '%s is the Lucy source, skipping\n' "$instructions"
+    elif [ -f "$instructions" ] && grep -Fqx -- "$LUCY_REF" "$instructions"; then
+        printf '%s already references Lucy, skipping\n' "$instructions"
     else
-        echo "" >> CLAUDE.md
-        echo "$LUCY_REF" >> CLAUDE.md
-        echo -e "${GREEN}Added Lucy reference to CLAUDE.md${NC}"
+        if ! printf '\n%s\n' "$LUCY_REF" >> "$instructions"; then
+            printf 'Error: Cannot update %s\n' "$instructions" >&2
+            return 1
+        fi
+        printf 'Added Lucy reference to %s\n' "$instructions"
     fi
-else
-    echo "$LUCY_REF" > CLAUDE.md
-    echo -e "${GREEN}Created CLAUDE.md${NC}"
+done
+
+# 2. Ignore local AI, IDE, and macOS files
+if [ "$SKIP_PRECOMMIT" = false ]; then
+    AI_GITIGNORE_PATTERNS=(
+        "AGENTS.md"
+        "AGENTS.override.md"
+        "CLAUDE.md"
+        "GEMINI.md"
+        "local-docs/"
+        ".claude/"
+        ".agents/"
+        ".copilot/"
+        ".codex/"
+        ".pi/"
+        ".github/agents/"
+        ".github/copilot-instructions.md"
+        ".github/instructions/"
+        ".github/prompts/"
+        ".github/skills/"
+    )
+
+    LOCAL_GITIGNORE_PATTERNS=(
+        ".idea/"
+        "*.iml"
+        ".DS_Store"
+        ".AppleDouble"
+        ".LSOverride"
+        "Icon?"
+        "._*"
+        ".DocumentRevisions-V100"
+        ".fseventsd"
+        ".TemporaryItems"
+        ".Trashes"
+        ".VolumeIcon.icns"
+        ".com.apple.timemachine.donotpresent"
+        ".AppleDB"
+        ".AppleDesktop"
+        "Network Trash Folder"
+        "Temporary Items"
+    )
+
+    append_gitignore_section "# AI tooling managed by dear-lucy" \
+        "${AI_GITIGNORE_PATTERNS[@]}" || return 1
+    append_gitignore_section "# JetBrains and macOS managed by dear-lucy" \
+        "${LOCAL_GITIGNORE_PATTERNS[@]}" || return 1
+
+    echo -e "${GREEN}Updated .gitignore for local AI, IDE, and macOS files${NC}"
+
+    tracked_ai_files="$(git ls-files -- "${AI_GITIGNORE_PATTERNS[@]}")" || return 1
+    if [ -n "$tracked_ai_files" ]; then
+        echo -e "${YELLOW}The following AI files are already tracked and are not affected by .gitignore:${NC}"
+        while IFS= read -r pattern; do
+            echo "  $pattern"
+        done <<< "$tracked_ai_files"
+    fi
 fi
 
-# 2. Select stack and create pre-commit config
+# 3. Select stack and create pre-commit config
 if [ "$SKIP_PRECOMMIT" = true ]; then
     echo -e "${YELLOW}Skipping pre-commit setup (no git)${NC}"
 elif [ -f ".pre-commit-config.yaml" ]; then
@@ -91,7 +163,15 @@ else
     echo "  5) Kubernetes/Helm"
     echo "  6) PHP"
     echo ""
-    read -p "Choice (comma-separated, e.g. 2,5) [1-6]: " choice_input
+    if ! read -r -p "Choice (comma-separated, e.g. 2,5) [1-6]: " choice_input; then
+        echo "Error: No stack selection received; setup is incomplete." >&2
+        return 1
+    fi
+    choice_input="${choice_input//[[:space:]]/}"
+    if [[ ! "$choice_input" =~ ^[1-6](,[1-6])*$ ]]; then
+        echo "Error: Select one or more stacks from 1-6, separated by commas." >&2
+        return 1
+    fi
 
     # Parse and validate comma-separated choices
     IFS=',' read -ra choices <<< "$choice_input"
@@ -102,7 +182,6 @@ else
     has_php=false
 
     for c in "${choices[@]}"; do
-        c="$(echo "$c" | tr -d '[:space:]')"
         case "$c" in
             1) ;;
             2) has_terraform=true ;;
@@ -112,13 +191,13 @@ else
             6) has_php=true ;;
             *)
                 echo -e "${RED}Invalid choice: $c (must be 1-6)${NC}"
-                exit 1
+                return 1
                 ;;
         esac
     done
 
     # Build base pre-commit-hooks block
-    {
+    config="$(
         echo "repos:"
         echo "  - repo: https://github.com/pre-commit/pre-commit-hooks"
         echo "    rev: v6.0.0"
@@ -223,18 +302,28 @@ else
             echo "      - id: checkov"
             echo "        args: [--quiet, --framework, $checkov_frameworks]"
         fi
-    } > .pre-commit-config.yaml
+    )" || return 1
+    if ! printf '%s\n' "$config" > .pre-commit-config.yaml; then
+        echo "Error: Cannot write .pre-commit-config.yaml" >&2
+        return 1
+    fi
 
     echo -e "${GREEN}Created .pre-commit-config.yaml${NC}"
 fi
 
-# 3. Install pre-commit hooks
+# 4. Install pre-commit hooks
 if [ "$SKIP_PRECOMMIT" = false ]; then
     echo ""
-    pre-commit install
+    if ! pre-commit install; then
+        echo "Error: Pre-commit hook installation failed; setup is incomplete." >&2
+        return 1
+    fi
     echo -e "${GREEN}Installed pre-commit hooks${NC}"
 fi
 
 # Done
 echo ""
 echo -e "${GREEN}Done! You can start working with Lucy.${NC}"
+)
+
+main "$@"

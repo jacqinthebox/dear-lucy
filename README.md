@@ -51,9 +51,28 @@ cd your-project
 ```
 
 The init script will:
-- Create CLAUDE.md
+- Create or update `AGENTS.md` and `CLAUDE.md` without replacing project instructions
+- Add a `.gitignore` section for local AI files and `local-docs/`
+- Add missing JetBrains (`.idea/`, `*.iml`) and macOS ignore patterns without duplicating existing entries
 - Create .pre-commit-config.yaml (asks which stack)
 - Install pre-commit hooks
+
+Inside a Git repository, setup writes to the repository root, even when launched
+from a subdirectory. Git working trees with a `.git` file are supported.
+In a non-Git directory, such as a folder containing multiple repositories,
+the script creates both instruction files in that folder and skips repository
+configuration. It does not initialize Git or modify child repositories.
+
+Execute the script as shown above. When sourced from Bash, setup runs in a
+subshell so it does not change the caller's working directory or shell options.
+Failures return a nonzero status; the caller's own error-handling options still
+apply. Failed commands and missing or invalid stack selections stop setup
+without reporting success.
+
+Lucy uses `local-docs/` for disposable agent-generated notes and reports.
+Required project documentation remains in the project's normal documentation
+location. Files already tracked by Git remain tracked; the script reports them
+but does not modify the repository index.
 
 ## Migrating from Cowie
 
@@ -123,35 +142,42 @@ loaded on demand). Any agent that implements the standard can load them.
 Skills are symlinked, not copied: edit once in this repo, every agent
 picks up the change.
 
-| Agent                  | Skills                              | AGENTS.md                          |
-|------------------------|-------------------------------------|------------------------------------|
-| Claude Code            | `~/.claude/skills` (install.sh)     | Via CLAUDE.md pointer (init.sh)    |
-| Microsoft Scout        | `~/.copilot/skills` (install.sh)    | Not supported, wrap as skill       |
-| GitHub Copilot CLI     | `~/.copilot/skills` (shared with Scout) | Not supported                  |
-| Pi (pi.dev)            | Via settings, see below             | Native, global and per project     |
+| Agent              | Installed skills          | Instruction setup                          |
+|--------------------|---------------------------|--------------------------------------------|
+| Claude Code        | `~/.claude/skills`         | Project `CLAUDE.md`                         |
+| GitHub Copilot CLI | `~/.copilot/skills`        | `~/.copilot/copilot-instructions.md`        |
+| Pi (pi.dev)        | `~/.agents/skills`         | `~/.pi/agent/AGENTS.md`                     |
+| Codex             | `~/.agents/skills`         | `~/.codex/AGENTS.md`                        |
 
-### Claude Code, Scout, Copilot CLI
+### Global installation
 
-`./install.sh` symlinks all skills into both `~/.claude/skills` and
-`~/.copilot/skills`. Scout and Copilot CLI share the latter directory
-and auto-discover skills from it. Nothing else needed.
+`./install.sh` symlinks skills into the directories above. Pi and Codex share
+one skill directory. The existing `~/.copilot/skills` integration for Microsoft
+Scout is retained.
+
+For Pi, Copilot CLI and Codex, the installer also links global instructions
+directly to Lucy's `AGENTS.md`. `COPILOT_HOME` and `CODEX_HOME`, when set,
+override their default profile directories. Codex skills still go into
+`~/.agents/skills`.
+
+Existing files, directories and conflicting symlinks are preserved with a
+warning. Already-correct links are left unchanged. If an instruction destination
+is occupied, global Lucy instructions are not installed there; merge them
+manually after reviewing your existing instructions. A non-empty
+`AGENTS.override.md` takes precedence in Pi and Codex; the installer warns
+without changing it.
+
+Global instructions provide shared guidance across repositories. Per-repository
+initialization still adds project instruction references and Git hook setup.
+Do not rely on a parent workspace's instruction file being discovered by every
+agent when starting inside a child repository.
 
 ### Pi
 
-Pi can read the Claude skills directory directly. Add to
-`~/.pi/agent/settings.json`:
-
-```json
-{
-  "skills": ["~/.claude/skills"]
-}
-```
-
-Pi loads AGENTS.md natively. For global dear-lucy rules in every pi session:
-
-```bash
-ln -sfn ~/dear-lucy/AGENTS.md ~/.pi/agent/AGENTS.md
-```
+No settings edit is needed for the shared `~/.agents/skills` installation.
+If you previously added `~/.claude/skills` to Pi's `skills` settings array,
+remove that Lucy-only entry to avoid discovering the same skills twice.
+Keep it if it also supplies other skills you use.
 
 Note: pi's YAML parser is stricter than Claude Code's. A single-line
 `description:` containing a colon breaks it - use a `>-` block scalar
@@ -234,6 +260,11 @@ See `AGENTS.md` for when to load each skill.
 
 ## Contributing
 
+Run `make test` for setup regression tests. They use temporary projects, an
+isolated home directory and a stub for pre-commit installation; they do not
+install agents or alter your personal configuration. The setup pre-commit hook
+runs the same tests when the scripts or tests change.
+
 The cross-agent rule files are generated, not written:
 
 ```
@@ -251,7 +282,9 @@ by hand.
 
 Remove skill symlinks:
 ```bash
-rm ~/.claude/skills/dear-lucy-* ~/.copilot/skills/dear-lucy-*
+rm ~/.claude/skills/dear-lucy-* \
+   "${COPILOT_HOME:-$HOME/.copilot}"/skills/dear-lucy-* \
+   ~/.agents/skills/dear-lucy-*
 ```
 
 Remove hook scripts:
@@ -261,16 +294,17 @@ rm ~/.claude/hooks/block-terraform-apply.sh \
    ~/.claude/hooks/scan-staged-secrets.sh
 ```
 
-Remove pi integration:
+Remove global instruction symlinks only if they point to this Lucy installation.
+Keep personal files that the installer preserved:
 ```bash
-rm ~/.pi/agent/AGENTS.md
-# and remove "~/.claude/skills" from the skills array in ~/.pi/agent/settings.json
+rm ~/.pi/agent/AGENTS.md \
+   "${CODEX_HOME:-$HOME/.codex}/AGENTS.md" \
+   "${COPILOT_HOME:-$HOME/.copilot}/copilot-instructions.md"
 ```
 
-Remove from a project:
-```bash
-rm CLAUDE.md .pre-commit-config.yaml
-```
+From each project, remove the Lucy references from `AGENTS.md` and `CLAUDE.md`,
+not any project instructions you added. Remove Lucy's `.gitignore` entries
+and pre-commit configuration only if you no longer need them.
 
 Remove Lucy hooks from `~/.claude/settings.json` if added.
 

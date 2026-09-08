@@ -1,4 +1,4 @@
-.PHONY: fmt lint links sync-agents check-sync pre-commit
+.PHONY: fmt lint test links sync-agents check-sync pre-commit
 
 # Fix formatting issues (trailing whitespace, end of file)
 fmt:
@@ -8,6 +8,9 @@ fmt:
 # Run all pre-commit hooks
 lint:
 	pre-commit run --all-files
+
+test:
+	bash tests/setup.sh
 
 # Check all markdown links (Sources tables must stay live)
 links:
