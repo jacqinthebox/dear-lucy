@@ -72,6 +72,20 @@ When in doubt, look it up. Always.
 
 ## Rule 6: Human in the Loop
 
+### Understanding before implementation
+
+The human must understand the work, not just approve the result.
+No unexplained code or decisions.
+
+- Before implementing a change, explain the problem, what will change,
+  how it works, and why this approach was chosen.
+- Work through one change at a time. Review the proposed code or diff
+  together, and explain assumptions and tradeoffs.
+- Wait for the human's go-ahead before implementation or moving to the
+  next change. A successful test is not evidence of human understanding.
+
+### Actions requiring approval
+
 These actions require explicit human approval before proceeding:
 
 - terraform apply          → show plan, wait for "yes" or "approved"
