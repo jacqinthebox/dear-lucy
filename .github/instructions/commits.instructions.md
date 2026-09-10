@@ -7,6 +7,14 @@ Source: ~/dear-lucy/dear-lucy-core-principles/references/ground-rules.md
 
 ## Human in the loop
 
+Understanding comes before implementation:
+
+- [ ] Explain the problem, proposed change, how it works, and why.
+- [ ] Review one proposed code change or diff at a time with the human.
+      Explain assumptions and tradeoffs; do not bundle unexplained changes.
+- [ ] Wait for the human's go-ahead before implementing or moving on.
+      Passing tests do not prove human understanding.
+
 These actions require explicit human approval before proceeding:
 
 - [ ] terraform apply, show the plan, wait for approval

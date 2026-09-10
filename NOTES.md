@@ -478,6 +478,19 @@ when AI writes the code. This is the gap Lucy fills.
 
 Source: analysis of existing frameworks, March 2026
 
+### Understanding before implementation
+
+The human must understand each change before it is implemented.
+Explain the problem, proposed change, how it works, and why; review
+one change at a time and wait for the human's go-ahead. Passing tests
+do not prove understanding. This extends Rule 6 in ground-rules.md
+and its Human in the loop checklist in blocking-rules.md.
+
+Reason: the human explicitly requires understanding, not unexplained
+AI-generated code.
+
+Decision: user request, September 10, 2026
+
 ### Agent attribution in commits
 
 Commits contain no agent name or co-author trailer by default. Agent
