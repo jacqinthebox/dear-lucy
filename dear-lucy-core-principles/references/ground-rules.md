@@ -151,12 +151,19 @@ Never commit code with known critical vulnerabilities.
 
 If a scan blocks, report the finding and wait for human decision.
 
-## Rule 10: Don't overengineer
+## Rule 10: Never overengineer
+
+Choose the simplest complete solution to the actual requirement.
+Reuse existing code, patterns and tooling before adding anything new.
+Do not introduce frameworks, abstraction layers or configurable mechanisms
+without a concrete need.
 
 Do not add functionality until a real use case requires it.
 Do not generalise until a second use case forces you to.
 Do not add parameters, flags or options for imagined future needs.
 Complexity must be justified. Simplicity is the default.
+
+Simplicity does not mean skipping correctness, security or required checks.
 
 ## Rule 11: Cite the standard
 

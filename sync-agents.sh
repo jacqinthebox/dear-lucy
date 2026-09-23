@@ -61,6 +61,7 @@ ALL=(
   "Naming conventions"
   "Security gates"
   "Commit format"
+  "Never overengineer"
   "Cite the standard"
   "Evidence over celebration"
 )
