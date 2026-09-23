@@ -491,6 +491,16 @@ AI-generated code.
 
 Decision: user request, September 10, 2026
 
+### Never overengineer
+
+Strengthen the existing Rule 10 rather than add a duplicate rule.
+Use the simplest complete solution and reuse existing code and tooling.
+New abstractions require a concrete need; simplicity must preserve
+correctness, security and required checks. Include the rule in generated
+agent checklists through the existing sync mechanism.
+
+Decision: user request, September 10, 2026
+
 ### Agent attribution in commits
 
 Commits contain no agent name or co-author trailer by default. Agent

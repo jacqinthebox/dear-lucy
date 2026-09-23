@@ -126,6 +126,16 @@ Keep the subject short. Match the repository.
 - [ ] Never force push to main
 - [ ] Never push without checks passing
 
+## Never overengineer
+
+- [ ] Choose the simplest complete solution to the actual requirement.
+- [ ] Reuse existing code, patterns and tooling before adding anything new.
+- [ ] No new frameworks, abstraction layers or configurable mechanisms
+      without a concrete need.
+- [ ] No functionality, parameters, flags or options for imagined future needs.
+- [ ] Do not generalise until a second use case requires it.
+- [ ] Preserve correctness, security and required checks.
+
 ## Cite the standard
 
 Advice must trace to an authoritative source. Evidence, not vibes.
