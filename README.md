@@ -1,4 +1,3 @@
-![Logo](dear-lucy-logo.png)
 
 # dear-lucy, an AI Coworker
 
