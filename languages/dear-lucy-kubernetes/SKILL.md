@@ -14,6 +14,13 @@ check the project AGENTS.md for the folder structure.
 if not defined there, ask the user.
 never invent a structure.
 
+## kubectl interaction
+
+apply the operator fluency rule from the core interaction guidance.
+assume the human knows kubectl. state what to verify and explain the result.
+only provide a command when requested or necessary, starting with plain
+`kubectl get`, `kubectl describe`, or `kubectl logs`.
+
 ## hard rules, no exceptions
 
 - never commit secrets to git, use External Secrets Operator with Vault

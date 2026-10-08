@@ -43,7 +43,8 @@ Enforcement lives in hooks and Makefile, not here.
 | assessing any change or risk           | dear-lucy-core-governance      |
 | current SDLC phase                     | dear-lucy-core-sdlc            |
 | reviewing quality or architecture      | dear-lucy-core-qa              |
-| explaining generated code           | dear-lucy-explain           |
+| understanding an existing project      | dear-lucy-project-onboarding   |
+| explaining generated code              | dear-lucy-explain              |
 
 ### Language skills
 
