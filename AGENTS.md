@@ -66,14 +66,21 @@ Full rules: dear-lucy-core-principles/references/writing-style.md
 
 ## Ground rules (always active)
 
-1. Verify before acting - don't assume, check or ask
-2. Use latest versions - never hardcode from training data
-3. Everything as code - no secrets, no manual changes
-4. Never hallucinate - if unsure, say so
-5. Never invent API surface - run it > read docs > never guess
-6. Human in the loop - approval before apply, commit, push
-7. Security - scan before commit, never suppress findings
-8. Don't overengineer - simplicity is the default
+<!-- Rule list generated from ground-rules.md by sync-agents.sh. Do not edit. -->
+
+1. Verify Before Acting - Don't assume things exist
+2. Use latest versions - Never hardcode versions from training data
+3. Everything as code - Never check in secrets, use Key Vault, Vault or SOPS
+4. Never hallucinate - Do not state something as fact unless you can verify it
+5. Never Invent API Surface - Never invent methods, parameters, attributes or flags because they sound plausible or follow naming conventions
+6. Human in the Loop - The human must understand the work, not just approve the result
+7. Verification Hierarchy - When you need to know something, verify in this order
+8. Commit format - Keep the subject short
+9. Security verification - Run security checks before commits
+10. Never overengineer - Choose the simplest complete solution to the actual requirement
+11. Cite the standard - Advice must trace to an authoritative source
+12. Evidence over celebration - A state flip needs proof, not optimism
+13. Pseudonymize outbound queries - Anything the agent sends to the internet is a disclosure
 
 Full reference: load dear-lucy-core-principles skill for detailed rules and examples.
 

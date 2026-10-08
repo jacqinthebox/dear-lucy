@@ -15,6 +15,42 @@ link_if_missing() {
   printf 'Linked %s\n' "$destination"
 }
 
+# Insert or refresh a marker-delimited block in a personal file.
+# Only the region between the markers is managed; the rest is untouched.
+inject_block() {
+  local file="$1" content="$2" tmp
+  local begin='<!-- dear-lucy:start -->' end='<!-- dear-lucy:end -->'
+  mkdir -p "$(dirname "$file")" || return 1
+  if [ ! -e "$file" ]; then
+    printf '%s\n' "$content" > "$file" || return 1
+    printf 'Wrote Lucy block to %s\n' "$file"
+    return 0
+  fi
+  if printf '%s\n' "$content" | grep -q . && grep -qF "$begin" "$file"; then
+    tmp="$(mktemp)"
+    local cfile
+    cfile="$(mktemp)"
+    printf '%s\n' "$content" > "$cfile"
+    awk -v contentfile="$cfile" -v begin="$begin" -v end="$end" '
+      index($0, begin) {
+        while ((getline line < contentfile) > 0) print line
+        close(contentfile)
+        skip = 1
+        next
+      }
+      skip && index($0, end) { skip = 0; next }
+      skip { next }
+      { print }
+    ' "$file" > "$tmp" || return 1
+    mv "$tmp" "$file" || return 1
+    rm -f "$cfile"
+    printf 'Refreshed Lucy block in %s\n' "$file"
+  else
+    printf '\n%s\n' "$content" >> "$file" || return 1
+    printf 'Appended Lucy block to %s\n' "$file"
+  fi
+}
+
 install_to() {
   local skills_dir="$1" old d name
   mkdir -p "$skills_dir" || return 1
@@ -52,11 +88,12 @@ install_to() {
 }
 
 main() (
-local SCRIPT_DIR copilot_home codex_home target
+local SCRIPT_DIR copilot_home codex_home opencode_config target lucy_block
 local -a TARGETS
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)" || return 1
 copilot_home="${COPILOT_HOME:-$HOME/.copilot}"
 codex_home="${CODEX_HOME:-$HOME/.codex}"
+opencode_config="${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}"
 TARGETS=("$HOME/.claude/skills" "$copilot_home/skills" "$HOME/.agents/skills")
 
 if [ ! -f "$SCRIPT_DIR/AGENTS.md" ]; then
@@ -75,6 +112,18 @@ for target in "$HOME/.pi/agent" "$codex_home"; do
   link_if_missing "$SCRIPT_DIR/AGENTS.md" "$target/AGENTS.md" || return 1
 done
 link_if_missing "$SCRIPT_DIR/AGENTS.md" "$copilot_home/copilot-instructions.md" || return 1
+
+# opencode's global AGENTS.md is personal (caveman etc.), so link-if-missing
+# cannot apply. Manage a marker-delimited block inside it instead.
+# AGENTS.md is read at session start, skills are not, hence the reminder.
+lucy_block='<!-- dear-lucy:start -->
+## dear-lucy (managed by ~/dear-lucy/install.sh, do not edit inside markers)
+
+Ground rules from dear-lucy apply every session.
+Use the skill tool to load `dear-lucy-core-principles` before other work.
+Rule list: ~/dear-lucy/AGENTS.md
+<!-- dear-lucy:end -->'
+inject_block "$opencode_config/AGENTS.md" "$lucy_block" || return 1
 
 echo "Installation completed. Review any warnings for files left unchanged."
 )

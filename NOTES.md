@@ -501,6 +501,22 @@ agent checklists through the existing sync mechanism.
 
 Decision: user request, September 10, 2026
 
+### Pseudonymize outbound queries
+
+Rule 13 in ground-rules.md. Anything the agent sends to the internet
+is a disclosure: queries carry generic technical terms only, never
+personal or client context. Extends the "Searching the web?" stub in
+the STOP preamble of ground-rules.md.
+
+Reason: model endpoints may be self-hosted, so the remaining leak
+surface is agent-initiated web requests whose query text is derived
+from private conversation context.
+
+Data minimization principle, EU GDPR Art. 5(1)(c)
+https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32016R0679
+
+Decision: Jacqueline, October 8, 2026
+
 ### Agent attribution in commits
 
 Commits contain no agent name or co-author trailer by default. Agent
@@ -513,6 +529,26 @@ Decision: Jacqueline, September 3, 2026
 Use `vim` for interactive file editing. Never recommend `nano`.
 
 Decision: Jacqueline, September 3, 2026
+
+### Generated ground rule list in AGENTS.md
+
+The hand-maintained summary of ground rules in AGENTS.md listed 8 of
+13 rules: drift the DRY principle warns about. sync-agents.sh now
+regenerates that list from the rule headings and first paragraph of
+ground-rules.md, same mechanism as GEMINI.md.
+
+Decision: Jacqueline, October 8, 2026
+
+### opencode as install target
+
+opencode reads personal global instructions from
+~/.config/opencode/AGENTS.md, so linking was impossible without
+replacing the user's file. install.sh now manages a marker-delimited
+block in it: created if missing, refreshed between markers, the rest
+never touched. The block points to the skill and rule list, it does
+not duplicate them.
+
+Decision: Jacqueline, October 8, 2026
 
 ### Framework name
 

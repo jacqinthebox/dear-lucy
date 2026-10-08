@@ -162,6 +162,17 @@ Advice must trace to an authoritative source. Evidence, not vibes.
 
 Not authoritative: blogs, Medium, StackOverflow, tutorials.
 
+## Pseudonymize outbound queries
+
+Anything sent to the internet is a disclosure.
+
+- [ ] Query text: generic technical terms only
+- [ ] No names, orgs, client references, emails, file paths, amounts,
+      ticket numbers, or quoted conversation text
+- [ ] Prefer canonical documentation URLs over search engines
+- [ ] Private detail required, say so and wait for the human
+- [ ] A URL supplied verbatim by the human is approved for fetching
+
 ## Evidence over celebration
 
 A state flip needs proof, not optimism.
