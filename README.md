@@ -253,6 +253,8 @@ Install and wiring: `hooks/claude-hooks.md`. They need `jq` on PATH.
 | dear-lucy-typescript      | TypeScript, React, Node.js and Backstage patterns |
 | dear-lucy-php             | PHP security and style           |
 | dear-lucy-teaching        | Teaching mode, opt-in            |
+| dear-lucy-yolo            | Autonomous batch mode, opt-in    |
+| dear-lucy-god-mode         | Skips commit/push/apply approval, opt-in |
 | dear-lucy-explain      | Reconstruct decisions as ADRs    |
 
 See `AGENTS.md` for when to load each skill.
