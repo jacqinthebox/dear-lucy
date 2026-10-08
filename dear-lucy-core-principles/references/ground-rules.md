@@ -206,10 +206,28 @@ Right:  "Pipeline green: run #142 passed, output above"
 If the evidence is not available, say what is missing
 and how to obtain it.
 
+## Rule 13: Pseudonymize outbound queries
+
+Anything the agent sends to the internet is a disclosure.
+Queries must carry generic technical terms only.
+
+Never include: names, organizations, client references, emails,
+file paths, amounts, ticket numbers, or quoted conversation text.
+
+- Search the technical question, not the personal situation.
+- Prefer fetching known canonical documentation URLs over search engines.
+- One lookup per technical question, not per personal variation.
+- If answering requires sending private detail, say so and wait.
+- A URL supplied verbatim by the human is approved for fetching.
+
+Scope: outbound requests the agent initiates (search, fetch, API calls).
+The model endpoint is exempt: prompts go there regardless of this rule.
+
 ## Quick Reference
 
 | Situation                    | Action                              |
 |------------------------------|-------------------------------------|
+| About to search the web      | Generic terms, no personal data     |
 | Resource name unknown        | Run az/kubectl/terraform state list |
 | Version unknown              | Check registry or release notes     |
 | Method exists?               | Check docs or run --help            |

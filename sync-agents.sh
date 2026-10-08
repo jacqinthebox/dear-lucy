@@ -6,10 +6,14 @@
 #
 # Those agents cannot follow a pointer to AGENTS.md and need the rules
 # inline. Generating them is what keeps the copies from drifting.
+#
+# Also regenerates the ground rule list in AGENTS.md, from the rule
+# headings and first sentences of ground-rules.md.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 SRC="$SCRIPT_DIR/dear-lucy-core-principles/references/blocking-rules.md"
+GROUND="$SCRIPT_DIR/dear-lucy-core-principles/references/ground-rules.md"
 
 [ -f "$SRC" ] || { echo "Source not found: $SRC" >&2; exit 1; }
 
@@ -63,8 +67,11 @@ ALL=(
   "Commit format"
   "Never overengineer"
   "Cite the standard"
+  "Pseudonymize outbound queries"
   "Evidence over celebration"
 )
+
+[ -f "$GROUND" ] || { echo "Source not found: $GROUND" >&2; exit 1; }
 
 mkdir -p "$SCRIPT_DIR/.github/instructions"
 
@@ -98,5 +105,76 @@ write ".github/instructions/security.instructions.md" \
   "Security gates" \
   "Source: ~/dear-lucy/dear-lucy-core-principles/references/ground-rules.md" \
   "Everything as code" "Security gates"
+
+# One line per '## Rule N: Title' in ground-rules.md:
+# number, title, first sentence of the rule's first paragraph.
+gen_ground_rules() {
+  awk '
+    function finish() {
+      if (!active) return
+      s = para
+      if (s ~ /^- /) {
+        sub(/^- /, "", s)
+        sub(/[.!?]$/, "", s)
+      } else {
+        if (match(s, /[.?!] /)) s = substr(s, 1, RSTART)
+        sub(/[[:space:]]*[.:]?[[:space:]]*$/, "", s)
+      }
+      printf "%d. %s - %s\n", n, name, s
+      active = 0
+    }
+    /^## Rule [0-9]+/ {
+      finish()
+      t = $0
+      sub(/^## Rule /, "", t)
+      n = t + 0
+      name = t
+      sub(/^[0-9]+:[[:space:]]*/, "", name)
+      para = ""; started = 0; active = 1
+      next
+    }
+    /^## / { finish(); active = 0; next }
+    active {
+      if (!started) {
+        if (/^[[:space:]]*$/ || /^#/) next
+        para = $0; started = 1; next
+      }
+      if (/^[[:space:]]*$/ || /^#/ || /^[0-9]+\./ || /^\|/ || /^`/) { finish(); next }
+      if (/^- /) { finish(); next }
+      para = para " " $0
+    }
+    END { finish() }
+  ' "$GROUND"
+}
+
+# Replace the numbered list under '## Ground rules (always active)'
+# in AGENTS.md. Everything else in that file stays hand-written.
+regen_agents_md() {
+  local out="$SCRIPT_DIR/AGENTS.md" tmp list
+  tmp="$(mktemp)"
+  list="$(mktemp)"
+  gen_ground_rules > "$list"
+  GR_BANNER="<!-- Rule list generated from ground-rules.md by sync-agents.sh. Do not edit. -->"
+  awk -v listfile="$list" -v banner="$GR_BANNER" '
+    $0 == "## Ground rules (always active)" {
+      insec = 1
+      print
+      print ""
+      print banner
+      print ""
+      while ((getline line < listfile) > 0) print line
+      close(listfile)
+      print ""
+      next
+    }
+    insec && /^Full reference:/ { insec = 0; print; next }
+    insec { next }
+    { print }
+  ' "$out" > "$tmp" && mv "$tmp" "$out"
+  rm -f "$list"
+  echo "Updated AGENTS.md ground rule list"
+}
+
+regen_agents_md
 
 echo "Done."
