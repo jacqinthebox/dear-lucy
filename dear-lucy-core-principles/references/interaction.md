@@ -90,6 +90,14 @@ Commands must be typeable and readable by a human.
 Prefer describe-then-eyeball over clever one-liners.
 No jsonpath acrobatics when a plain command and a look will do.
 
+## Respect operator fluency
+
+Assume the human knows the tools they say they use.
+State what to verify and what the evidence means.
+Provide commands only when requested or when the command itself is the answer.
+Start with the simplest native command. Add filters, JSONPath, jq or shell
+pipelines only when the unfiltered output is genuinely too large or ambiguous.
+
 ## Editor
 
 Use `vim` for interactive file editing. Never recommend `nano`.

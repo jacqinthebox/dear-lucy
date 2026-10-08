@@ -663,6 +663,53 @@ https://learn.microsoft.com/en-us/azure/well-architected/
 
 ---
 
+## dear-lucy-project-onboarding
+
+### Why a separate skill
+
+This is a local repository design decision. Project onboarding explains an
+existing system from repository evidence. `dear-lucy-architecture` develops a
+target architecture and explicitly excludes existing implementation
+assessment. `dear-lucy-core-qa` audits quality against standards.
+`dear-lucy-explain` reconstructs decisions and remains opt-in. Keeping
+onboarding separate avoids expanding those skills beyond their stated purpose.
+
+### Why the workflow is read-only and incremental
+
+The read-only boundary comes directly from the onboarding use case: establish
+understanding without changing the system or creating evidence through the act
+of investigating it. The first response is restricted to a short project
+overview, followed by one user-selected topic at a time. This applies the
+human-in-the-loop and interaction rules while limiting unsupported detail
+before the architecture is understood.
+
+### Why three evidence labels
+
+Verified, inferred and unknown are sufficient for this task. Verified claims
+have direct repository or Git evidence. Inferred claims are interpretations
+supported but not proved by that evidence. Unknowns remain visible instead of
+being filled from naming patterns or general platform knowledge. This applies
+ground rules 1, 4, 7 and 12 to repository discovery.
+
+### Why lineage has a higher proof threshold
+
+Similar directory structures can come from templates, copied examples or
+independent use of the same tools. The skill therefore verifies lineage only
+from attribution, Git history or exact generator and dependency metadata.
+Structural similarity identifies a candidate, never a named upstream or
+version. Divergence is measurable only when a reproducible comparison base is
+available.
+
+### Why runtime state remains unknown
+
+Checked-in deployment code proves that an implementation path exists. It does
+not prove that a pipeline ran, infrastructure was provisioned or a workload is
+healthy. The skill separates implemented, deployable from code, incomplete and
+unknown at runtime so repository analysis does not become an unsupported
+operational claim.
+
+---
+
 ## dear-lucy-architecture
 
 ### Evidence contract
@@ -943,6 +990,11 @@ https://kubernetes.io/docs/
 CNCF landscape.
 
 https://landscape.cncf.io/
+
+Interaction decision: assume operator fluency with kubectl. Explain what to
+verify and prefer the simplest native command over filters, JSONPath, jq or
+shell pipelines. Internal dear-lucy convention based on observed interaction
+friction, 2026-09-25.
 
 ### Python
 
