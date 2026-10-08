@@ -96,6 +96,18 @@ Walker-through-a-task mode for when you are learning, not reviewing.
 Off by default. Load the `dear-lucy-teaching` skill (`/dear-lucy-teaching`,
 "teaching mode" or "walk me through") to activate.
 
+## Yolo mode (opt-in, two levels)
+
+`dear-lucy-yolo` (`/dear-lucy-yolo` or "yolo"): chains safe,
+read-only steps without pausing after each one. Never overrides
+Rule 6, commit/push/apply/destructive actions still wait for
+explicit approval.
+
+`dear-lucy-god-mode` (`/dear-lucy-god-mode` or "god mode"): also
+skips the pause for commit/push/destructive actions. Only loads on
+its own explicit invocation. Cannot bypass hook-enforced denials
+(push to main, terraform apply still hard blocked regardless).
+
 ## Working on dear-lucy itself
 
 Load dear-lucy-core-principles and dear-lucy-core-sdlc.
