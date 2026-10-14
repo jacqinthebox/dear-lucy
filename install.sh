@@ -88,13 +88,18 @@ install_to() {
 }
 
 main() (
-local SCRIPT_DIR copilot_home codex_home opencode_config target lucy_block
-local -a TARGETS
+local SCRIPT_DIR copilot_home codex_home opencode_config target lucy_block agents_dir agent name
+local -a TARGETS AGENT_TARGETS
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)" || return 1
 copilot_home="${COPILOT_HOME:-$HOME/.copilot}"
 codex_home="${CODEX_HOME:-$HOME/.codex}"
 opencode_config="${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}"
-TARGETS=("$HOME/.claude/skills" "$copilot_home/skills" "$HOME/.agents/skills")
+TARGETS=(
+  "$HOME/.claude/skills"
+  "$copilot_home/skills"
+  "$HOME/.agents/skills"
+  "$opencode_config/skills"
+)
 
 if [ ! -f "$SCRIPT_DIR/AGENTS.md" ]; then
   echo "Error: Lucy's AGENTS.md is missing." >&2
@@ -104,6 +109,25 @@ fi
 for target in "${TARGETS[@]}"; do
   install_to "$target" || return 1
 done
+
+# Link custom agents into agent homes. Agents are single Markdown files
+# (not directories like skills). Copilot CLI discovers them from
+# ~/.copilot/agents; opencode discovers them from ~/.config/opencode/agents.
+# The same Copilot-format file loads in both (opencode defaults mode to "all").
+if ls "$SCRIPT_DIR"/agents/*.md >/dev/null 2>&1; then
+  AGENT_TARGETS=(
+    "$copilot_home/agents"
+    "$opencode_config/agents"
+  )
+  for agents_dir in "${AGENT_TARGETS[@]}"; do
+    mkdir -p "$agents_dir" || return 1
+    for agent in "$SCRIPT_DIR"/agents/*.md; do
+      name=$(basename "$agent")
+      link_if_missing "$agent" "$agents_dir/$name" || return 1
+    done
+    echo "Agent setup completed for $agents_dir (existing conflicts left unchanged)"
+  done
+fi
 
 for target in "$HOME/.pi/agent" "$codex_home"; do
   if [ -s "$target/AGENTS.override.md" ]; then

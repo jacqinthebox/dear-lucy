@@ -159,13 +159,15 @@ test_sourced_execution() {
 }
 
 test_installation() {
-    local target skill
+    local target skill custom_opencode
     bash "$ROOT/install.sh" > "$TEST_DIR/output" 2>&1
-    for target in "$HOME/.claude/skills" "$HOME/.copilot/skills" "$HOME/.agents/skills"; do
+    for target in "$HOME/.claude/skills" "$HOME/.copilot/skills" \
+        "$HOME/.agents/skills" "$HOME/.config/opencode/skills"; do
         for skill in "$ROOT"/dear-lucy-*/SKILL.md "$ROOT"/languages/dear-lucy-*/SKILL.md; do
             test "$target/$(basename "$(dirname "$skill")")/SKILL.md" -ef "$skill"
         done
     done
+    grep -Fq '<!-- dear-lucy:start -->' "$HOME/.config/opencode/AGENTS.md"
     for target in "$HOME/.pi/agent/AGENTS.md" "$HOME/.codex/AGENTS.md" "$HOME/.copilot/copilot-instructions.md"; do
         test -L "$target"
         test "$target" -ef "$ROOT/AGENTS.md"
@@ -174,6 +176,13 @@ test_installation() {
     if grep -Fq 'Warning:' "$TEST_DIR/output"; then
         fail "Unchanged installation reported conflicts"
     fi
+
+    custom_opencode="$TEST_DIR/opencode-profile"
+    OPENCODE_CONFIG_DIR="$custom_opencode" bash "$ROOT/install.sh" > "$TEST_DIR/output" 2>&1
+    for skill in "$ROOT"/dear-lucy-*/SKILL.md "$ROOT"/languages/dear-lucy-*/SKILL.md; do
+        test "$custom_opencode/skills/$(basename "$(dirname "$skill")")/SKILL.md" -ef "$skill"
+    done
+    grep -Fq '<!-- dear-lucy:start -->' "$custom_opencode/AGENTS.md"
 }
 
 test_installation_conflicts() {
