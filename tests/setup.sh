@@ -159,7 +159,7 @@ test_sourced_execution() {
 }
 
 test_installation() {
-    local target skill custom_opencode
+    local target skill agent custom_opencode
     bash "$ROOT/install.sh" > "$TEST_DIR/output" 2>&1
     for target in "$HOME/.claude/skills" "$HOME/.copilot/skills" \
         "$HOME/.agents/skills" "$HOME/.config/opencode/skills"; do
@@ -168,6 +168,11 @@ test_installation() {
         done
     done
     grep -Fq '<!-- dear-lucy:start -->' "$HOME/.config/opencode/AGENTS.md"
+    for target in "$HOME/.claude/agents" "$HOME/.copilot/agents" "$HOME/.config/opencode/agents"; do
+        for agent in "$ROOT"/agents/*.md; do
+            test "$target/$(basename "$agent")" -ef "$agent"
+        done
+    done
     for target in "$HOME/.pi/agent/AGENTS.md" "$HOME/.codex/AGENTS.md" "$HOME/.copilot/copilot-instructions.md"; do
         test -L "$target"
         test "$target" -ef "$ROOT/AGENTS.md"

@@ -112,10 +112,13 @@ done
 
 # Link custom agents into agent homes. Agents are single Markdown files
 # (not directories like skills). Copilot CLI discovers them from
-# ~/.copilot/agents; opencode discovers them from ~/.config/opencode/agents.
-# The same Copilot-format file loads in both (opencode defaults mode to "all").
+# ~/.copilot/agents; opencode discovers them from ~/.config/opencode/agents;
+# Claude Code discovers them from ~/.claude/agents.
+# The same Copilot-format file loads in all three (opencode defaults mode to
+# "all"; Claude Code ignores frontmatter fields it does not recognise).
 if ls "$SCRIPT_DIR"/agents/*.md >/dev/null 2>&1; then
   AGENT_TARGETS=(
+    "$HOME/.claude/agents"
     "$copilot_home/agents"
     "$opencode_config/agents"
   )
