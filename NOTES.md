@@ -198,6 +198,83 @@ substantially from the Agent Skills approach.
 Agent Skill Framework + SLMs (2026)
 https://arxiv.org/abs/2602.16653
 
+### Agent profiles (custom agents)
+
+Why agents in addition to skills:
+A skill is knowledge loaded into the main context and runs sequentially there.
+An agent is a separate worker with its own context window and tools, invoked
+explicitly or delegated to. Agents earn their keep when work should run in
+isolation or fan out in parallel, keeping the main conversation focused.
+
+GitHub Copilot CLI custom agents
+https://docs.github.com/en/copilot/how-tos/use-copilot-agents/use-copilot-cli#use-custom-agents
+
+Why these three (dear-lucy-qa, dear-lucy-architecture, dear-lucy-onboarding):
+Each wraps an existing dear-lucy skill that is itself an orchestration or a
+paced, multi-step engagement rather than a single inline procedure:
+- dear-lucy-qa audits a repo or a multi-repo workspace; the fan-out (one
+  auditor per repo, aggregated) is the reason it is an agent, not a skill.
+- dear-lucy-architecture and dear-lucy-onboarding are gated, one-topic-at-a-time
+  engagements that benefit from a dedicated, isolated context.
+
+A fourth agent, dear-lucy-azure-diagram, is not a skill wrapper: it turns a
+design or statement of work into a draw.io diagram (.drawio XML with official
+Azure mscae/ icons), either a solution architecture or an ERD. It grounds the
+design in a Microsoft reference architecture (Azure Architecture Center) and
+cites it, per ground rule 11 (cite the standard) and 5 (never invent API
+surface - fall back to a labelled box when a shape id is unverified). It is a
+producer, distinct from dear-lucy-architecture which facilitates method; the
+diagram agent draws what is already decided or what a named reference
+architecture prescribes.
+
+A fifth agent, dear-lucy-terraform-build, wraps the dear-lucy-terraform skill
+for standards but adds what a skill cannot do inline: it discovers the right
+Azure Verified Module (AVM) on the Terraform registry, pins its latest
+published version (ground rule 2, never hardcode a version from training),
+reads the module's real inputs/outputs (ground rule 5, never invent API
+surface), and scaffolds a root main.tf, a reusable module, or a composition
+stack to dear-lucy-terraform and dear-lucy-core-governance standards. When no
+AVM exists it composes from the azurerm provider directly and says so. It
+builds; dear-lucy-architecture chooses the architecture and dear-lucy-azure-
+diagram draws it.
+
+A sixth agent, dear-lucy-coder, is a polyglot coder: it writes or changes code
+in any language dear-lucy covers (Terraform, Bicep, Kubernetes, Python,
+TypeScript/JavaScript, PHP, and Bash). It owns dispatch, not standards - it
+identifies the language, loads the matching dear-lucy-<language> skill plus
+dear-lucy-core-principles (and dear-lucy-core-governance for cloud resources),
+and codes to it. DRY: it adds no new standard. Bicep got a new language skill
+(dear-lucy-bicep) so the coder can cite a standard; Bash has no skill yet, so
+the agent follows core principles + ShellCheck and flags the gap. It writes
+code; dear-lucy-terraform-build scaffolds Terraform from an AVM specifically,
+and dear-lucy-qa audits existing code.
+
+Naming convention: all custom agents carry the -agent suffix
+(dear-lucy-qa-agent, dear-lucy-architecture-agent, dear-lucy-onboarding-agent,
+dear-lucy-azure-diagram-agent, dear-lucy-terraform-build-agent,
+dear-lucy-coder-agent). The suffix disambiguates an agent from the skill it may
+wrap (dear-lucy-qa-agent vs the dear-lucy-core-qa skill) and makes agent
+invocation unambiguous. The filename stem and the `name:` frontmatter must
+match for clean `/agent <name>` invocation.
+
+DRY: agent bodies do not restate skill content. Each loads its source skill
+(dear-lucy-core-qa, dear-lucy-architecture, dear-lucy-project-onboarding) as the
+single source of truth and adds only orchestration, pacing and boundaries.
+
+Why ~/.copilot/agents and ~/.config/opencode/agents via install.sh symlink:
+User-level custom agents live in ~/.copilot/agents (Copilot CLI) and apply to
+all projects. The same Copilot-format file also loads in opencode from
+~/.config/opencode/agents - opencode tolerates the Copilot frontmatter and
+defaults mode to "all" (verified with `opencode agent list`). So one unified
+file is symlinked into both homes, keeping a single source of truth. Source
+files live in ~/dear-lucy/agents/ and are symlinked in by install.sh, mirroring
+the skills install pattern. Agents are single Markdown files, so the installer
+links files, not directories.
+
+Why explicit invocation (disable-model-invocation):
+An auditor, an architecture facilitator and a read-only onboarder should run
+when the human asks, not be auto-delegated mid-task. Matches ground rule 6.
+
 ### Enforcement layer
 
 Why hooks + Makefile, not just AGENTS.md:
@@ -546,7 +623,11 @@ opencode reads personal global instructions from
 replacing the user's file. install.sh now manages a marker-delimited
 block in it: created if missing, refreshed between markers, the rest
 never touched. The block points to the skill and rule list, it does
-not duplicate them.
+not duplicate them. Skills are also linked into opencode's native global
+directory, ~/.config/opencode/skills. OPENCODE_CONFIG_DIR relocates both
+the instructions and skills together.
+
+Source: https://opencode.ai/v2/docs/skills
 
 Decision: Jacqueline, October 8, 2026
 
@@ -1095,6 +1176,29 @@ https://phpunit.de/
 
 OWASP PHP Security Cheat Sheet
 https://cheatsheetseries.owasp.org/cheatsheets/PHP_Configuration_Cheat_Sheet.html
+
+### Bicep
+
+Bicep documentation.
+https://learn.microsoft.com/azure/azure-resource-manager/bicep/
+
+Bicep linter and rules.
+https://learn.microsoft.com/azure/azure-resource-manager/bicep/linter
+
+Bicep best practices.
+https://learn.microsoft.com/azure/azure-resource-manager/bicep/best-practices
+
+Parameters files (.bicepparam).
+https://learn.microsoft.com/azure/azure-resource-manager/bicep/parameter-files
+
+Azure Verified Modules (Bicep).
+https://azure.github.io/Azure-Verified-Modules/
+
+PSRule for Azure.
+https://azure.github.io/PSRule.Rules.Azure/
+
+Added 2026 so the dear-lucy-coder-agent can cite a Bicep standard. Bicep and
+Terraform share dear-lucy-core-governance for naming and CIA tags.
 
 ### Planned languages
 

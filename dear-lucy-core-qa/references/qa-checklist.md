@@ -114,6 +114,22 @@ Source: dear-lucy-terraform (if Terraform present)
 
 ---
 
+## Bicep
+
+Source: dear-lucy-bicep (if Bicep present)
+
+| Check                | How to verify                    | Pass criteria                        |
+|----------------------|----------------------------------|--------------------------------------|
+| Linter configured    | Check bicepconfig.json           | bicepconfig.json present, lint in CI |
+| Secure parameters    | Check secret inputs              | @secure() on secrets, no defaults    |
+| No secrets in outputs| Check output blocks              | outputs-should-not-contain-secrets   |
+| Module versions      | Check AVM/registry refs          | Pinned version (:x.y.z), not floating|
+| Variables validated  | Check param decorators           | @allowed/@minLength etc. present     |
+| Params documented    | Check params and outputs         | @description on params and outputs   |
+| IaC scanning         | Check CI pipeline                | PSRule for Azure and/or Checkov runs |
+
+---
+
 ## Kubernetes
 
 Source: dear-lucy-kubernetes (if Kubernetes present)
@@ -227,3 +243,5 @@ Address blocking and high before release.
 | PHP-CS-Fixer - PSR-12 rules                                 | https://www.php-fig.org/psr/psr-12/ (PHP-FIG)                                                       | 2026-07-28 |
 | K8s security context - runAsNonRoot, readOnlyRootFilesystem | https://kubernetes.io/docs/tasks/configure-pod-container/security-context/ (Kubernetes docs)        | 2026-07-28 |
 | WAF pillars                                                 | https://learn.microsoft.com/en-us/azure/well-architected/pillars (Azure Well-Architected Framework) | 2026-07-28 |
+| Bicep linter rules and @secure() handling                   | https://learn.microsoft.com/azure/azure-resource-manager/bicep/linter (Microsoft Learn)             | 2026-04-09 |
+| PSRule for Azure - WAF-aligned IaC checks                   | https://azure.github.io/PSRule.Rules.Azure/ (Microsoft)                                             | 2026-04-09 |

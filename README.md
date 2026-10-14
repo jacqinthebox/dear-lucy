@@ -147,12 +147,13 @@ picks up the change.
 | GitHub Copilot CLI | `~/.copilot/skills`        | `~/.copilot/copilot-instructions.md`        |
 | Pi (pi.dev)        | `~/.agents/skills`         | `~/.pi/agent/AGENTS.md`                     |
 | Codex             | `~/.agents/skills`         | `~/.codex/AGENTS.md`                        |
+| OpenCode          | `~/.config/opencode/skills` | `~/.config/opencode/AGENTS.md`               |
 
 ### Global installation
 
 `./install.sh` symlinks skills into the directories above. Pi and Codex share
-one skill directory. The existing `~/.copilot/skills` integration for Microsoft
-Scout is retained.
+one skill directory. OpenCode uses its native global skill directory. The
+existing `~/.copilot/skills` integration for Microsoft Scout is retained.
 
 For Pi, Copilot CLI and Codex, the installer also links global instructions
 directly to Lucy's `AGENTS.md`. `COPILOT_HOME` and `CODEX_HOME`, when set,
@@ -285,8 +286,13 @@ Remove skill symlinks:
 ```bash
 rm ~/.claude/skills/dear-lucy-* \
    "${COPILOT_HOME:-$HOME/.copilot}"/skills/dear-lucy-* \
-   ~/.agents/skills/dear-lucy-*
+   ~/.agents/skills/dear-lucy-* \
+   "${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}"/skills/dear-lucy-*
 ```
+
+Remove the marker-delimited dear-lucy block from
+`${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}/AGENTS.md`, preserving all
+personal content outside the markers.
 
 Remove hook scripts:
 ```bash
