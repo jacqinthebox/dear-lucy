@@ -30,7 +30,7 @@ Recommended: **gitleaks** for most projects.
 # .pre-commit-config.yaml
 repos:
   - repo: https://github.com/gitleaks/gitleaks
-    rev: v8.18.0
+    rev: <latest>   # look up the current release, ground rule 2
     hooks:
       - id: gitleaks
 ```

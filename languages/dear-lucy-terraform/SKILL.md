@@ -108,6 +108,8 @@ stop and write the concrete version instead.
 ## full reference
 
 see references/ for:
+- terraform-guidelines.md: full standard (structure, modules, stacks,
+  variables, outputs). Read before writing a module or stack
 - makefile.md: Makefile patterns, CI gate, commit gate
 - opa.md: OPA Rego policies (naming, tagging, network, blast radius)
 - testing.md: Terraform native tests (.tftest.hcl)

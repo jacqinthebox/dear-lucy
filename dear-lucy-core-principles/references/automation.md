@@ -58,12 +58,11 @@ Enforce checks before commit:
 
 ```makefile
 commit: fmt validate test
-	git add .
 	git commit -m "$(msg)"
-	git push
 ```
 
 Never commit without passing checks.
+Push is a separate step that needs human approval (ground rule 6).
 
 ---
 

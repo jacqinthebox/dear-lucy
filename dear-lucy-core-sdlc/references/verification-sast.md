@@ -324,6 +324,6 @@ Configure to match CI rules. No surprises at commit time.
 | SonarQube quality gates         | https://docs.sonarsource.com/sonarqube-server/quality-standards-administration/managing-quality-gates/introduction-to-quality-gates (SonarQube Server docs) | 2026-07-28 |
 | Security hotspots reviewed 100% | https://docs.sonarsource.com/sonarqube-server/quality-standards-administration/managing-quality-gates/introduction-to-quality-gates (Sonar way gate)        | 2026-07-28 |
 | Semgrep security rules          | https://github.com/semgrep/semgrep (Semgrep Community Edition)                                                                                              | 2026-07-28 |
-| Semgrep rule packs              | https://registry.semgrep.dev/ (Semgrep Registry)                                                                                                            | 2026-07-28 |
+| Semgrep rule packs              | https://semgrep.dev/explore (Semgrep Registry)                                                                                                              | 2026-10-30 |
 | Static analysis as SDL practice | https://www.microsoft.com/en-us/securityengineering/sdl/practices (Microsoft SDL)                                                                           | 2026-07-28 |
 | CVSS severity mapping           | https://www.first.org/cvss/v3.1/specification-document (CVSS v3.1, qualitative severity scale)                                                              | 2026-07-28 |

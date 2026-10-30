@@ -52,7 +52,10 @@ cd your-project
 The init script will:
 - Create or update `AGENTS.md` and `CLAUDE.md` without replacing project instructions.
   A file the repository already tracks is left unchanged, so the Lucy reference
-  never reaches a commit; the global install loads Lucy anyway
+  never reaches a commit; the global install loads Lucy anyway.
+  `CLAUDE.md` gets an `@` import, which Claude Code expands into context;
+  because it points outside the project, Claude Code asks once per project
+  to approve it
 - Add local AI files, `local-docs/`, JetBrains (`.idea/`, `*.iml`) and macOS
   patterns to `.git/info/exclude`, not `.gitignore`. The exclude file is never
   committed, so the repository shows no sign of Lucy
@@ -279,7 +282,10 @@ Install and wiring: `hooks/claude-hooks.md`. They need `jq` on PATH.
 | dear-lucy-core-governance | Naming, tagging, change control  |
 | dear-lucy-core-sdlc       | Phase-aware verification         |
 | dear-lucy-core-qa         | Quality and architecture review  |
+| dear-lucy-architecture    | Greenfield and target architecture method |
+| dear-lucy-project-onboarding | Read-only onboarding to an existing project |
 | dear-lucy-terraform       | Terraform patterns               |
+| dear-lucy-bicep           | Azure Bicep security and style   |
 | dear-lucy-kubernetes      | K8s, Flux, Helm patterns         |
 | dear-lucy-python          | Python security and style        |
 | dear-lucy-typescript      | TypeScript, React, Node.js and Backstage patterns |
@@ -327,6 +333,13 @@ rm ~/.claude/skills/dear-lucy-* \
    "${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}"/skills/dear-lucy-*
 ```
 
+Remove agent symlinks:
+```bash
+rm ~/.claude/agents/dear-lucy-*-agent.md \
+   "${COPILOT_HOME:-$HOME/.copilot}"/agents/dear-lucy-*-agent.md \
+   "${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}"/agents/dear-lucy-*-agent.md
+```
+
 Remove the marker-delimited dear-lucy block from
 `${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}/AGENTS.md`, preserving all
 personal content outside the markers.
@@ -347,8 +360,9 @@ rm ~/.pi/agent/AGENTS.md \
 ```
 
 From each project, remove the Lucy references from `AGENTS.md` and `CLAUDE.md`,
-not any project instructions you added. Remove Lucy's `.gitignore` entries
-and pre-commit configuration only if you no longer need them.
+not any project instructions you added. Remove the dear-lucy sections from
+`.git/info/exclude` and the pre-commit configuration only if you no longer
+need them.
 
 Remove Lucy hooks from `~/.claude/settings.json` if added.
 

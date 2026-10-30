@@ -51,13 +51,16 @@ Enforcement lives in hooks and Makefile, not here.
 | current SDLC phase                     | dear-lucy-core-sdlc            |
 | reviewing quality or architecture      | dear-lucy-core-qa              |
 | understanding an existing project      | dear-lucy-project-onboarding   |
+| designing a new or target architecture | dear-lucy-architecture         |
 | explaining generated code              | dear-lucy-explain              |
+| pulling or syncing repositories        | dear-lucy-repo-sync            |
 
 ### Language skills
 
 | situation                    | load                                                  |
 |------------------------------|-------------------------------------------------------|
 | writing Terraform code       | dear-lucy-terraform                                       |
+| writing Bicep code           | dear-lucy-bicep                                           |
 | writing Kubernetes manifests | dear-lucy-kubernetes                                      |
 | writing Kustomize overlays   | dear-lucy-kubernetes                                      |
 | writing Helm values          | dear-lucy-kubernetes                                      |
@@ -132,9 +135,10 @@ Every decision must trace to NOTES.md.
 
 Generated files, never edit by hand:
 `GEMINI.md`, `.github/copilot-instructions.md`,
-`.github/instructions/*.instructions.md`.
-Edit `dear-lucy-core-principles/references/blocking-rules.md`,
-then run `make sync-agents`.
+`.github/instructions/*.instructions.md`, `agents/{claude,opencode,copilot}/`
+and the ground rule list above.
+Edit `dear-lucy-core-principles/references/blocking-rules.md` or
+`agents/source/`, then run `make sync-agents`.
 
 Principles for developing dear-lucy:
 - developer happiness within guardrails
@@ -143,6 +147,14 @@ Principles for developing dear-lucy:
 - YAGNI: only add what we need now
 - links and resources go to NOTES.md, not SKILL.md
 - SKILL.md contains inline content for AI to use directly
+- one owner per rule: ground-rules.md for prose, blocking-rules.md for
+  checklists, governance for resource rules; others link, never restate
+- every reference file is linked from its SKILL.md; no orphans
+- agents own orchestration, pacing or tool limits, never a standard;
+  add one only when a skill cannot do the job inline
+- new skill or agent: add it to the tables here and in README.md
+- no versions in reference examples: `rev: <latest>`; pinned versions
+  live in init.sh and pre-commit-examples.yaml, kept identical
 
 ### Adding a language skill
 
@@ -164,7 +176,10 @@ Principles for developing dear-lucy:
 4. Update `dear-lucy-core-qa/references/qa-checklist.md`
    - Add language-specific QA checks
 
-5. Optional: Update `init.sh`
+5. Update `agents/source/dear-lucy-coder-agent.md`
+   - Add the language to the dispatch table, then `make sync-agents`
+
+6. Optional: Update `init.sh` and `pre-commit-examples.yaml`
    - Add stack template if pre-commit hooks are language-specific
 
-6. Run `./install.sh` to verify symlink works
+7. Run `make test` and `./install.sh` to verify the symlink works

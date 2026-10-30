@@ -42,10 +42,10 @@ Every commit must pass these checks before it is accepted.
 
 ```makefile
 commit: fmt validate lint test
-	git add .
 	git commit -m "$(msg)"
-	git push
 ```
+
+Push is a separate step that needs human approval (ground rule 6).
 
 | check | what it does |
 |-------|--------------|
@@ -106,7 +106,7 @@ Before requesting review:
 - [ ] Linting passes locally
 - [ ] Tests pass locally
 - [ ] No secrets in code
-- [ ] Commit messages follow conventional commits
+- [ ] Commit messages follow the repository convention (ground rule 8)
 - [ ] Changes match the design document
 - [ ] No unrelated changes included
 
@@ -122,7 +122,8 @@ Reviewer checks:
 - Is the code maintainable?
 - Does it follow coding principles?
 
-Two approvals required for production changes.
+At least one approval (4-eyes, see dear-lucy-core-governance).
+Customer policy may require more; check the project AGENTS.md.
 
 ---
 

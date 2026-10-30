@@ -76,9 +76,15 @@ if [ "$SKIP_PRECOMMIT" = false ]; then
     fi
 fi
 
-# 1. Create cross-agent instructions and retain Claude compatibility
-LUCY_REF="See $script_dir/AGENTS.md"
+# 1. Create cross-agent instructions and retain Claude compatibility.
+# Claude Code expands an @path import into context; other agents read the
+# plain pointer in AGENTS.md.
 for instructions in AGENTS.md CLAUDE.md; do
+    if [ "$instructions" = CLAUDE.md ]; then
+        LUCY_REF="@$script_dir/AGENTS.md"
+    else
+        LUCY_REF="See $script_dir/AGENTS.md"
+    fi
     if [ "$instructions" -ef "$script_dir/AGENTS.md" ]; then
         printf '%s is the Lucy source, skipping\n' "$instructions"
     elif [ "$SKIP_PRECOMMIT" = false ] &&

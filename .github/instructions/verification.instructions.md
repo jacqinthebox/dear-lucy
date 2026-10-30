@@ -31,6 +31,13 @@ Right: "I cannot verify this. Run: az group show --name X"
 
 - [ ] Never skip to 3 or 4 when 1 or 2 is possible.
 
+## Use latest versions
+
+- [ ] Never hardcode versions from training data. Check the authoritative
+      registry for the stack.
+- [ ] The user specifies a version: use that version exactly.
+- [ ] Never upgrade or change a pinned version without explicit instruction.
+
 ## Cite the standard
 
 Advice must trace to an authoritative source. Evidence, not vibes.

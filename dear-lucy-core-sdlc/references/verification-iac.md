@@ -264,13 +264,13 @@ checkov -d . --external-checks-dir ./custom_checks
 # .pre-commit-config.yaml
 repos:
   - repo: https://github.com/bridgecrewio/checkov
-    rev: 3.0.0
+    rev: <latest>   # look up the current release, ground rule 2
     hooks:
       - id: checkov
         args: ['--framework', 'terraform']
 
   - repo: https://github.com/aquasecurity/tfsec
-    rev: v1.28.0
+    rev: <latest>
     hooks:
       - id: tfsec
 ```

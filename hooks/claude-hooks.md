@@ -56,9 +56,9 @@ Decision JSON for PreToolUse:
 ```
 
 `permissionDecision` accepts `allow`, `deny`, `ask` and `defer`.
-Lucy uses `deny` for the ground rule 6 actions, because rule 6 says
-report and wait, not prompt and proceed. Use `ask` instead if you want
-the approval prompt rather than a hard stop.
+Lucy uses `deny` where rule 6 wants a hard stop: terraform apply and
+destroy, pushes touching main or master, commits with staged secrets.
+Other pushes get `ask`, so the human approves them in the prompt.
 
 ---
 

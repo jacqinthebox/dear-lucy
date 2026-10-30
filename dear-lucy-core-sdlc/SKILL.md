@@ -41,6 +41,8 @@ Five phases. Never skip. Never move on without passing gates.
 - Blocking rules active
 - Makefile gates running on every commit
 
+See references/implementation.md for entry and exit criteria.
+
 ---
 
 ## Verification

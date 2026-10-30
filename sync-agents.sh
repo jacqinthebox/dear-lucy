@@ -60,6 +60,7 @@ ALL=(
   "Verify before acting"
   "Never hallucinate"
   "Verification hierarchy"
+  "Use latest versions"
   "Human in the loop"
   "Everything as code"
   "Naming conventions"
@@ -89,7 +90,7 @@ write ".github/instructions/verification.instructions.md" \
   "Verification rules" \
   "Source: ~/dear-lucy/dear-lucy-core-principles/references/ground-rules.md" \
   "Verify before acting" "Never hallucinate" "Verification hierarchy" \
-  "Cite the standard" "Evidence over celebration"
+  "Use latest versions" "Cite the standard" "Evidence over celebration"
 
 write ".github/instructions/commits.instructions.md" \
   "Commit rules" \
