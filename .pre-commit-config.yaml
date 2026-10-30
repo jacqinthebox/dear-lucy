@@ -17,7 +17,7 @@ repos:
         name: Setup regression tests
         entry: make test
         language: system
-        files: ^(init\.sh|install\.sh|tests/|Makefile|sync-agents\.sh|agents/)
+        files: ^(init\.sh|install\.sh|tests/|Makefile|sync-agents\.sh|agents/|hooks/)
         pass_filenames: false
       - id: sync-agents
         name: Cross-agent rule files are generated, not edited

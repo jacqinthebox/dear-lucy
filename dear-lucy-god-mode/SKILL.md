@@ -39,7 +39,9 @@ touch them and cannot talk them down:
   `main`/`master`, unconditionally. Every other push asks the user,
   unless the user typed `/dear-lucy-god-mode` in this session. Loading
   this skill yourself does not count, and neither does the phrase
-  "god mode": only the typed slash command unlocks pushing.
+  "god mode": only the typed slash command unlocks pushing. It also
+  asks when it cannot tell which repository is pushed, for example
+  after a `cd`; push with `git -C <repo>` or from inside the repository.
 - `block-terraform-apply.sh` denies every `terraform`/`tofu` apply
   and destroy, unconditionally.
 - `scan-staged-secrets.sh` still scans before commit.

@@ -746,6 +746,11 @@ under. Resolved in favour of the ground rules:
 - Orphaned references linked from their SKILL.md: terraform-guidelines.md,
   security-self-check.md, sdlc implementation.md. Dead pointer to
   kubernetes references/secrets.md removed; the patterns are inline.
+- Push hook reads the branch of the pushed repository (session cwd plus
+  any `git -C <dir>`), not only the session cwd. From a multi-repo
+  workspace folder, `git -C child push` with the child on main was not
+  denied and god mode would have allowed it. An unknown repository now
+  asks, even in god mode. Covered by test_push_hook.
 
 Decision: Jacqueline, October 30, 2026
 

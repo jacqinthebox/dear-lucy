@@ -289,9 +289,43 @@ test_installation_conflicts() {
     fi
 }
 
+# Feed the push hook a fake PreToolUse event and print its decision.
+push_decision() {
+    jq -nc --arg c "$1" --arg d "$2" --arg t "$3" \
+        '{tool_input: {command: $c}, cwd: $d, transcript_path: $t}' |
+        bash "$ROOT/hooks/block-push-to-main.sh" |
+        jq -r '.hookSpecificOutput.permissionDecision'
+}
+
+assert_push() {
+    local got
+    got="$(push_decision "$2" "$3" "$4")"
+    [ "$got" = "$1" ] || fail "push hook: '$2' in $3 gave '$got', expected '$1'"
+}
+
+test_push_hook() {
+    local ws="$TEST_DIR/push-workspace" god="$TEST_DIR/god.jsonl" none="$TEST_DIR/none.jsonl"
+    mkdir -p "$ws"
+    git init --quiet -b main "$ws/on-main"
+    git init --quiet -b feature "$ws/on-feature"
+    printf '%s\n' '{"type":"user","message":{"content":"<command-name>/dear-lucy-god-mode</command-name>"}}' > "$god"
+    : > "$none"
+    # Session cwd is a workspace folder, not a repository.
+    assert_push deny 'git -C on-main push' "$ws" "$god"
+    assert_push deny "git -C $ws/on-main push" / "$god"
+    assert_push ask 'git -C on-feature push' "$ws" "$none"
+    assert_push allow 'git -C on-feature push' "$ws" "$god"
+    assert_push ask 'cd on-feature && git push' "$ws" "$god"
+    assert_push ask 'git push' "$ws" "$god"
+    # Session cwd is the repository.
+    assert_push deny 'git push' "$ws/on-main" "$god"
+    assert_push deny 'git push origin main' "$ws/on-feature" "$god"
+    assert_push allow 'git push' "$ws/on-feature" "$god"
+}
+
 for test_case in test_workspace test_repository test_tracked_instructions_untouched test_subdirectory_and_git_file \
     test_invalid_input test_failures test_sourced_execution test_installation \
-    test_agent_link_migration test_agent_profiles test_installation_conflicts; do
+    test_agent_link_migration test_agent_profiles test_installation_conflicts test_push_hook; do
     "$test_case"
     printf 'PASS: %s\n' "$test_case"
 done

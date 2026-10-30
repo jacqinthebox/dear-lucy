@@ -125,6 +125,12 @@ including a push that names another branch. That is deliberate. Rule 6
 wants the human to approve pushes from main; a false positive costs one
 approval, a false negative costs a force push to production.
 
+The branch is read from the pushed repository: the session directory,
+moved by any `git -C <dir>` in the command. This matters in a multi-repo
+workspace, where the session directory is often not a repository. When the
+hook cannot tell which repository is pushed (a `cd` in the command, or no
+repository at that path), god mode does not apply and the push asks.
+
 ---
 
 ## SessionStart: load ground rules
