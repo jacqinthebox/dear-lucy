@@ -3,7 +3,8 @@
 # PreToolUse(Bash) hook. Guards every git push. Enforces ground rule 6,
 # human in the loop:
 # - main or master involved: deny, unconditionally.
-# - god mode invoked by the user in this session: allow.
+# - god mode invoked by the user in this session: allow, but only when the
+#   pushed repository and its branch are known.
 # - anything else: ask the user.
 # Conservative by design: while HEAD is main or master, every push is denied,
 # including pushes that name another branch.
@@ -17,6 +18,32 @@ transcript=$(jq -r '.transcript_path // empty' <<<"$input" 2>/dev/null) || trans
 # git, optional global options, then push: also catches git -C dir push.
 push_re='(^|[^[:alnum:]_-])git([[:space:]]+[^;&|[:space:]]+)*[[:space:]]+push([^[:alnum:]_-]|$)'
 [[ "$command" =~ $push_re ]] || exit 0
+push_cmd="${BASH_REMATCH[0]}"
+
+# The pushed repository: the session cwd, moved by each `git -C <dir>` in the
+# push command. In a multi-repo workspace the cwd is often not the repository
+# being pushed, so checking the cwd alone would miss a child repo on main.
+repo="$cwd"
+read -ra words <<<"$push_cmd"
+for ((i = 0; i < ${#words[@]} - 1; i++)); do
+  [ "${words[i]}" = "-C" ] || continue
+  dir="${words[i + 1]}"
+  dir="${dir#[\"\']}"
+  dir="${dir%[\"\']}"
+  case "$dir" in
+    /*) repo="$dir" ;;
+    "~"*) repo="$HOME${dir#\~}" ;;
+    *) repo="$repo/$dir" ;;
+  esac
+done
+
+# A cd in the command moves the push somewhere this hook cannot follow.
+repo_known=true
+cd_re='(^|[;&|({[:space:]])(cd|pushd)([[:space:]]|$)'
+if [[ "$command" =~ $cd_re ]] \
+  || ! git -C "$repo" rev-parse --git-dir >/dev/null 2>&1; then
+  repo_known=false
+fi
 
 decide() {
   jq -n --arg d "$1" --arg r "$2" '{
@@ -29,7 +56,8 @@ decide() {
   exit 0
 }
 
-branch=$(git -C "$cwd" symbolic-ref --short HEAD 2>/dev/null || true)
+branch=""
+$repo_known && branch=$(git -C "$repo" symbolic-ref --short HEAD 2>/dev/null || true)
 
 # Boundary characters exclude / and - so feature/maintenance does not match main.
 if [[ "$command" =~ (^|[^[:alnum:]_/-])(main|master)([^[:alnum:]_/-]|$) ]] \
@@ -50,7 +78,10 @@ god_mode_invoked() {
 }
 
 if god_mode_invoked; then
-  decide allow "Allowed by lucy: god mode was invoked by the user in this session."
+  if $repo_known && [ -n "$branch" ]; then
+    decide allow "Allowed by lucy: god mode was invoked by the user in this session."
+  fi
+  decide ask "Lucy: cannot tell which repository or branch this push targets, so god mode does not apply. Run the push from inside the repository, or approve it."
 fi
 
 decide ask "Lucy: git push needs your approval (ground rule 6). Only /dear-lucy-god-mode pushes without asking."
