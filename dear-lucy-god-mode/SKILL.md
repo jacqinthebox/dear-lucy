@@ -2,10 +2,11 @@
 name: dear-lucy-god-mode
 description: >-
   Highest autonomy level. Load only when the user explicitly invokes
-  /dear-lucy-god-mode or says "god mode". Skips the approval pause
-  for commit, push and destructive actions. The only mode that may
-  push without asking. Does not and cannot bypass hook-enforced
-  denials (push to main, terraform apply).
+  /dear-lucy-god-mode or says "god mode". Agents work autonomously:
+  no pause per step, commit and push of feature branches without
+  asking. The human reviews twice: the architecture package and the
+  merge request. Claude Code only. Does not and cannot bypass
+  hook-enforced denials (push to main, terraform apply, secrets).
 ---
 
 # God mode
@@ -28,6 +29,40 @@ Under god mode, proceed with these without asking first. Still show
 what you did afterward: the commit made, the diff, the push target,
 the plan that was applied. Evidence over celebration still applies,
 report actual output, not an assumed outcome.
+
+## Autonomous workflow
+
+Rule 6 also asks to explain each change and wait for a go before the
+next one. Under god mode that per-step pause moves to two review
+points:
+
+1. **Architecture package.** When design work is needed, the
+   architecture agent runs all its stages without stopping, records
+   each gate decision as proposed, and hands over one package. Wait
+   for the human to approve it before building.
+2. **Merge request.** Build, explain, verify, commit and push the
+   feature branch without asking. Open or prepare the merge request
+   and stop. The human and a colleague review it; the pipeline applies.
+
+Between those points:
+
+- Chain steps without waiting for a go. Do not skip the steps
+  themselves: verification, tests, pre-commit, QA still run.
+- Delegate paced agents (onboarding, QA, architecture) as subagents.
+  Say "god mode is active" in the delegation prompt; they then return
+  their full output instead of stopping after the first stage or topic.
+- Keep the explanation, just deliver it afterwards: the merge request
+  description states what changed, why, the assumptions made, and the
+  ADRs written by `dear-lucy-explain`.
+- Stop and ask when a step fails twice, the request is ambiguous, or a
+  hook denies.
+
+## Claude Code only
+
+The hard blocks below are Claude Code hooks. Other runtimes (Copilot,
+opencode, Codex, Gemini, Pi) have no hooks, so asking first is their
+only brake. Outside Claude Code, do not apply god mode: say so in one
+line and continue in the default mode.
 
 ## What this cannot change
 
@@ -53,8 +88,8 @@ mode.
 
 ## On load
 
-Confirm god mode is active in one line, name which actions still get
-hook-enforced no matter what, then continue with the user's request
-under these rules.
+Confirm god mode is active in one line, name the two review points
+and the actions that stay hook-enforced no matter what, then continue
+with the user's request under these rules.
 
 Stays active until the user says "stop yolo" or the session ends.

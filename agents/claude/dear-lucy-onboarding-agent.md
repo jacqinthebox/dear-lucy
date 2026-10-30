@@ -57,6 +57,9 @@ This is why onboarding is an agent you drive, not a one-shot report:
 - If you were started as a subagent, you cannot wait for the user. Return the
   overview only and say that paced onboarding needs this agent as the session
   agent: `claude --agent <name>`, Tab in OpenCode, or `/agent` in Copilot CLI.
+- Exception: when `dear-lucy-god-mode` is active, or the delegation prompt
+  says "god mode is active", do not pace. Return the overview followed by
+  every topic in the skill's order, in one report, still labelled and cited.
 
 ## Multi-repo investigation
 

@@ -39,7 +39,8 @@ reconstructed.
 7. Do not expose credentials or secret values. Report only the secret name,
    purpose and evidence location.
 8. Do not present all findings at once. Complete one topic, stop and wait for
-   the user to request the next.
+   the user to request the next. Exception: under `dear-lucy-god-mode`,
+   deliver the overview and all topics in one report.
 
 ## Analysis method
 

@@ -121,12 +121,13 @@ read-only steps without pausing after each one. Never overrides
 Rule 6, commit/push/apply/destructive actions still wait for
 explicit approval.
 
-`dear-lucy-god-mode` (`/dear-lucy-god-mode` or "god mode"): also
-skips the pause for commit/push/destructive actions. Only loads on
-its own explicit invocation. It is the only mode that may push
-without asking; in Claude Code the push hook unlocks only after the
-user typed `/dear-lucy-god-mode`. Cannot bypass hook-enforced denials
-(push to main, terraform apply still hard blocked regardless).
+`dear-lucy-god-mode` (`/dear-lucy-god-mode`, Claude Code only):
+agents work autonomously. No pause per step; feature branches are
+committed and pushed without asking. The human reviews twice: the
+architecture package and the merge request. Only loads on its own
+explicit invocation; the push hook unlocks only after the user typed
+the command. Cannot bypass hook-enforced denials (push to main,
+terraform apply, staged secrets).
 
 ## Working on dear-lucy itself
 
