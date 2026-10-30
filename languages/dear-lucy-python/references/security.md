@@ -202,8 +202,9 @@ token = secrets.token_urlsafe(32)
 
 ## References
 
-OWASP Python Security Cheat Sheet:
-https://cheatsheetseries.owasp.org/cheatsheets/Python_Security_Cheat_Sheet.html
+OWASP Cheat Sheet Series (no Python-specific sheet; the Sources table
+maps each claim to its sheet):
+https://cheatsheetseries.owasp.org/
 
 Bandit documentation:
 https://bandit.readthedocs.io/

@@ -281,6 +281,5 @@ strategy:
 see references/ for:
 - kustomize.md: overlay patterns, patches, generators
 - flux.md: GitRepository, Kustomization, reconciliation
-- secrets.md: Vault + ExternalSecrets patterns
 - scaling.md: HPA, KEDA, PDB patterns
 - observability.md: Prometheus, Loki, Tempo integration

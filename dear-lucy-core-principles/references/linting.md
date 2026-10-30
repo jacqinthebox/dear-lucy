@@ -51,7 +51,7 @@ https://editorconfig.org
 
 | language | formatter | linter |
 |----------|-----------|--------|
-| Python | Black, Ruff | Ruff |
+| Python | Ruff | Ruff |
 | JavaScript/TypeScript | Prettier | ESLint |
 | Go | gofmt | golint, staticcheck |
 | Terraform | terraform fmt | tflint, checkov |
@@ -106,7 +106,7 @@ pre-commit framework for consistent hook management.
 # .pre-commit-config.yaml
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v4.5.0
+    rev: <latest>   # look up the current release, ground rule 2
     hooks:
       - id: trailing-whitespace
       - id: end-of-file-fixer
@@ -114,7 +114,7 @@ repos:
       - id: check-added-large-files
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.3.0
+    rev: <latest>
     hooks:
       - id: ruff
         args: [--fix]
@@ -122,6 +122,9 @@ repos:
 ```
 
 https://pre-commit.com
+
+`init.sh` generates a pinned config per stack. Per-stack examples:
+`pre-commit-examples.yaml` in the dear-lucy repository root.
 
 ---
 

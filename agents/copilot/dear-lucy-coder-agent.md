@@ -45,7 +45,7 @@ security.
 
 | Task touches                                   | Load skill             |
 |------------------------------------------------|------------------------|
-| Terraform (`.tf`), AVM on the TF registry      | `dear-lucy-terraform`  |
+| Terraform (`.tf`)                              | `dear-lucy-terraform`  |
 | Azure Bicep (`.bicep`, `.bicepparam`)          | `dear-lucy-bicep`      |
 | Kubernetes manifests, Kustomize, Helm, Flux    | `dear-lucy-kubernetes` |
 | Python (`.py`)                                 | `dear-lucy-python`     |

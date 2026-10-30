@@ -26,7 +26,9 @@ Before creating any resource, verify ALL of these:
 - [ ] Name is lowercase only (no uppercase)
 - [ ] Separators are hyphens (not underscores)
 - [ ] No spaces, no special characters
-- [ ] Name follows pattern: `<resource>-<workload>-<env>-<region>-<instance>`
+- [ ] Name follows the project pattern, default `<resource>-<workload>-<env>-<region>-<instance>`.
+      A single-environment or single-region project may drop `env` or `region`;
+      the project AGENTS.md decides. Do not invent a pattern.
 - [ ] Environment code matches project (dev/acc/prd or customer-specific)
 - [ ] CIA tag is present
 

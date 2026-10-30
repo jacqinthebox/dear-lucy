@@ -18,7 +18,7 @@ Source: dear-lucy-core-governance
 |----------------------|------------------------------------------------|---------------------------------------------|
 | Naming convention    | Review resource names in code                  | Matches pattern, lowercase, hyphens         |
 | Environment codes    | Check for dev/acc/prd or equivalent            | Consistent across resources                 |
-| Tagging              | Review tags on cloud resources                 | Required tags present (env, owner, project) |
+| Tagging              | Review tags on cloud resources                 | CIA tag present (dear-lucy-core-governance) |
 | Resource consistency | Check for terraform.tfvars or similar template | Template exists, used consistently          |
 | Pipeline identity    | Review CI/CD auth method                       | OIDC federation, no secrets in env          |
 
@@ -32,7 +32,7 @@ Source: dear-lucy-core-principles
 |----------------------|------------------------------------|-------------------------------------|
 | Ground rules         | CLAUDE.md or AGENTS.md exists      | References dear-lucy-core-principles         |
 | Everything as code   | No manual infrastructure changes   | All changes via PR                  |
-| Commit format        | Review recent commits              | Conventional commits (feat/fix/etc) |
+| Commit format        | Review recent commits              | Matches ground rule 8: conventional commits if semver, else short subject |
 | 4-eyes principle     | Check branch protection            | PRs required, reviews enforced      |
 | No hardcoded secrets | Review code for secrets            | All secrets in env vars or vault    |
 

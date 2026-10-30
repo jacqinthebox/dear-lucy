@@ -7,7 +7,8 @@ description: Git and version control principles.
 # Version Control
 
 Modern Git best practice: trunk-based development + small frequent commits
-+ PRs + automated CI/CD + conventional commit messages.
++ PRs + automated CI/CD. Conventional commit messages where the
+repository is released under semver (ground rule 8).
 
 ---
 
@@ -58,6 +59,10 @@ Large PRs are harder to review and more likely to introduce bugs.
 ## Conventional Commits
 
 Standardized commit messages for automation and clarity.
+
+Use them when the repository is released under semver or has release
+automation that reads the log. Otherwise a short imperative subject is
+enough. See Rule 8 in ground-rules.md.
 
 Format:
 ```

@@ -105,12 +105,11 @@ commit: fmt-fix validate test
 		echo "Error: make commit msg=\"your message\""; \
 		exit 1; \
 	fi
-	git add .
 	git commit -m "$(msg)"
-	git push
 ```
 
 Never bypass. If checks fail, fix before committing.
+Push is a separate step that needs human approval (ground rule 6).
 
 ## Sources
 

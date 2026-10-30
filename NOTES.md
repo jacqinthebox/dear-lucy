@@ -30,13 +30,21 @@ Setup inside a Git working tree targets the Git root, including `.git` files.
 Non-Git directories are supported as workspace roots: Lucy instructions are
 created there, while repository-specific pre-commit configuration is skipped.
 Both `AGENTS.md` and `CLAUDE.md` receive references to the actual installation
-directory, preserving existing project instructions.
-Git repositories receive an idempotent `.gitignore` section for local AI
-instructions, tool state and `local-docs/`. The latter is the default location
-for disposable agent working documents, not required project documentation.
-Setup also adds missing JetBrains and macOS ignore patterns, using this
-repository's `.gitignore` as the baseline. Existing entries are preserved;
-repeated initialization does not add duplicate patterns or section headings.
+directory, preserving existing project instructions. `AGENTS.md` gets a plain
+`See <path>` pointer; `CLAUDE.md` gets an `@<path>` import, because Claude Code
+expands imports into context and does not follow a plain pointer. An import
+outside the project asks for approval once per project.
+Git repositories receive idempotent sections in `.git/info/exclude`, never
+`.gitignore`, for local AI instructions, tool state and `local-docs/`. The
+latter is the default location for disposable agent working documents, not
+required project documentation. Setup also adds JetBrains and macOS patterns.
+Existing entries are preserved; repeated initialization does not add duplicate
+patterns or section headings.
+
+| Claim                                   | Source                                  | Checked    |
+|-----------------------------------------|-----------------------------------------|------------|
+| CLAUDE.md `@path` imports load content  | https://code.claude.com/docs/en/memory  | 2026-10-30 |
+| External imports need one-time approval | https://code.claude.com/docs/en/memory  | 2026-10-30 |
 
 ### Cross-agent installation
 
@@ -384,7 +392,7 @@ Scripts, references and assets are optional.
 agentskills.io specification
 https://agentskills.io/specification
 
-Why these seven rules:
+Why these rules:
 All rules come from real incidents, not theory.
 This is the unique IP of Lucy.
 No external mapping needed, experience is the source.
@@ -712,6 +720,34 @@ Decision: Jacqueline, October 8, 2026
 Write `dear-lucy` in lowercase. Never capitalize `dear`.
 
 Decision: Jacqueline, September 3, 2026
+
+### Consistency pass
+
+An audit found reference files contradicting the ground rules they sit
+under. Resolved in favour of the ground rules:
+- Commit-gate recipes (automation.md, sdlc implementation.md, terraform
+  makefile.md) no longer stage everything or push. Rule 6: push needs
+  approval.
+- Conventional commits are conditional on semver everywhere (Rule 8):
+  version-control.md, qa-checklist.md, implementation.md, SKILL.md.
+- QA tagging checks the CIA tag from governance, not env/owner/project.
+- Production approvals: sdlc implementation.md said two, without a
+  source. Governance owns the rule: at least one (4-eyes, CAF). A project
+  AGENTS.md may require more.
+- Dead links replaced (OWASP Python cheat sheet, Semgrep registry).
+  lychee.toml skips hosts that refuse automated requests and accepts 429,
+  so `make links` reports real breakage only.
+- Governance naming checklist allows the project to drop env or region,
+  matching blocking-rules.md.
+- blocking-rules.md gains Rule 2 (latest versions), so the generated
+  Gemini and Copilot files carry it.
+- Reference examples use `rev: <latest>`; pinned versions live only in
+  init.sh and pre-commit-examples.yaml.
+- Orphaned references linked from their SKILL.md: terraform-guidelines.md,
+  security-self-check.md, sdlc implementation.md. Dead pointer to
+  kubernetes references/secrets.md removed; the patterns are inline.
+
+Decision: Jacqueline, October 30, 2026
 
 ---
 
@@ -1197,8 +1233,9 @@ https://peps.python.org/pep-0008/
 Real Python Best Practices
 https://realpython.com/ref/best-practices/
 
-OWASP Python Security Cheat Sheet
-https://cheatsheetseries.owasp.org/cheatsheets/Python_Security_Cheat_Sheet.html
+OWASP Cheat Sheet Series (the Python-specific sheet was retired;
+per-claim sheets are in dear-lucy-python/references/security.md)
+https://cheatsheetseries.owasp.org/
 
 Python Packaging User Guide
 https://packaging.python.org/

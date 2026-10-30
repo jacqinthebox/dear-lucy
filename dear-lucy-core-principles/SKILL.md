@@ -64,6 +64,8 @@ See references/iac-principles.md for detail.
 Secure by default, not by afterthought.
 OWASP ASVS as the baseline.
 See references/security.md for detail.
+Before committing code that handles input, auth or data, run
+references/security-self-check.md.
 
 ## Testing
 
@@ -77,7 +79,8 @@ See references/api-design.md for detail.
 
 ## Version Control
 
-Trunk-based development, conventional commits, semantic versioning.
+Trunk-based development, semantic versioning, conventional commits
+where the repository is released under semver (ground rule 8).
 See references/version-control.md for detail.
 
 ## GitOps

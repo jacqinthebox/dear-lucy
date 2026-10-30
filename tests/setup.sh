@@ -32,10 +32,8 @@ run_init() {
 }
 
 assert_instructions() {
-    local file
-    for file in AGENTS.md CLAUDE.md; do
-        grep -Fqx "See $ROOT/AGENTS.md" "$1/$file" || fail "Missing $file"
-    done
+    grep -Fqx "See $ROOT/AGENTS.md" "$1/AGENTS.md" || fail "Missing AGENTS.md"
+    grep -Fqx "@$ROOT/AGENTS.md" "$1/CLAUDE.md" || fail "Missing CLAUDE.md import"
 }
 
 assert_no_success() {
@@ -95,7 +93,7 @@ test_tracked_instructions_untouched() {
     run_init "$project" <<< '1'
     git -C "$project" diff --quiet -- AGENTS.md || fail "Tracked AGENTS.md was changed"
     grep -Fq 'AGENTS.md is tracked, left unchanged' "$TEST_DIR/output"
-    grep -Fqx "See $ROOT/AGENTS.md" "$project/CLAUDE.md"
+    grep -Fqx "@$ROOT/AGENTS.md" "$project/CLAUDE.md"
     test -z "$(git -C "$project" status --porcelain -- AGENTS.md CLAUDE.md .gitignore)" ||
         fail "Lucy files show up in git status"
 }
