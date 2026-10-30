@@ -63,6 +63,31 @@ test dependencies or modifications to personal agent configuration.
 Agent reads SKILL.md files first (short, essential rules).
 References load on demand when the agent needs detail.
 
+### Repository sync
+
+`dear-lucy-repo-sync` handles requests to update repositories and explain the
+incoming changes. This is one repeatable procedure in the current conversation,
+not a separate worker. A Markdown skill is sufficient; no new agent, script
+or dependency is needed. Existing installer discovery links the new skill.
+
+The skill preserves current branches and local work. It uses configured
+upstreams and fast-forward-only pulls, with rebase, autostash and recursive
+submodule updates disabled. Dirty working trees and incomplete Git operations
+are skipped. Errors remain visible; independent repositories can still update.
+These safety choices are local project conventions.
+
+Before/after HEAD IDs delimit the change report. The agent reads incoming
+diffs rather than treating commit messages as evidence of behavior. It reports
+partial review, local-ahead states and blocked updates explicitly. Sync does
+not execute incoming project code or create report files by default.
+
+Decision: user request, October 22, 2026.
+
+| Claim                              | Source                            | Checked    |
+|------------------------------------|-----------------------------------|------------|
+| Pull options and upstream behavior | https://git-scm.com/docs/git-pull  | 2026-10-22 |
+| Comparing two commits and paths    | https://git-scm.com/docs/git-diff  | 2026-10-22 |
+
 ### Flow
 ```
 User: "Create a storage account for tfstate"
@@ -261,19 +286,58 @@ DRY: agent bodies do not restate skill content. Each loads its source skill
 (dear-lucy-core-qa, dear-lucy-architecture, dear-lucy-project-onboarding) as the
 single source of truth and adds only orchestration, pacing and boundaries.
 
-Why ~/.copilot/agents and ~/.config/opencode/agents via install.sh symlink:
-User-level custom agents live in ~/.copilot/agents (Copilot CLI) and apply to
-all projects. The same Copilot-format file also loads in opencode from
-~/.config/opencode/agents - opencode tolerates the Copilot frontmatter and
-defaults mode to "all" (verified with `opencode agent list`). So one unified
-file is symlinked into both homes, keeping a single source of truth. Source
-files live in ~/dear-lucy/agents/ and are symlinked in by install.sh, mirroring
-the skills install pattern. Agents are single Markdown files, so the installer
-links files, not directories.
+Why one generated file per runtime, not one shared file:
+The first version symlinked one Copilot-format file into ~/.copilot/agents,
+~/.config/opencode/agents and ~/.claude/agents. `opencode agent list` showed it
+loading, and Claude Code listed it too, but loading is not working:
+- Claude Code ignores `disable-model-invocation` and `userInvocable`; they are
+  not subagent fields. Nothing kept the agents explicit-only.
+- Copilot spells the key `user-invocable`; `userInvocable` was ignored there too.
+- A Claude Code subagent returns one report to the main session and cannot
+  ask the user anything, so the paced agents (onboarding, architecture) could
+  not pace. Run as the session agent (`claude --agent`) they can.
+- opencode passes unknown frontmatter keys to the model provider as model
+  options, so keys meant for another runtime are not harmless there.
+- Read-only was prose only: no file restricted tools.
+Each source in agents/source/ declares two neutral keys, `access`
+(read-only | write) and `interaction` (paced | task). sync-agents.sh maps them
+to each runtime's own fields and writes agents/{claude,opencode,copilot}/;
+install.sh links each into its home. `make check-sync` fails a commit when a
+generated file was edited by hand, and tests/setup.sh checks the opencode
+keys and the read-only restrictions.
 
-Why explicit invocation (disable-model-invocation):
+Claude Code subagents
+https://code.claude.com/docs/en/sub-agents
+opencode agents
+https://opencode.ai/docs/agents/
+Copilot custom agents configuration
+https://docs.github.com/en/copilot/reference/custom-agents-configuration
+
+Why explicit invocation:
 An auditor, an architecture facilitator and a read-only onboarder should run
 when the human asks, not be auto-delegated mid-task. Matches ground rule 6.
+Copilot has a field for it (`disable-model-invocation: true`). Claude Code
+and opencode do not; there the description says "Use only when the user
+explicitly asks", and paced agents are opencode `mode: primary`, which the
+model does not delegate to.
+
+Why Copilot task agents set disable-model-invocation: false:
+In Copilot the flag hides the agent from the model entirely, so "use
+dear-lucy-coder-agent" failed and the main agent did the work itself
+(smoke test, Copilot CLI 1.0.105). Task agents need delegation to work at
+all; paced agents keep the flag and run via /agent.
+
+Why the Copilot read-only allowlist names `skill`:
+Copilot drops unrecognised tool names silently, and its docs list no alias
+for loading skills. A run logs the tool as `skill(...)`; with
+`tools: [read, search, execute, web, agent, skill]` the onboarding agent
+still loads its skill and has no file-creation tool (smoke test, Copilot
+CLI 1.0.105).
+
+Why Copilot needs ~/dear-lucy trusted:
+Skills are symlinked from ~/.copilot/skills into ~/dear-lucy, and Copilot
+checks the resolved path. `--add-dir ~/.copilot/skills` did not allow
+reading the reference files; `--add-dir ~/dear-lucy` did.
 
 ### Enforcement layer
 
@@ -577,6 +641,18 @@ correctness, security and required checks. Include the rule in generated
 agent checklists through the existing sync mechanism.
 
 Decision: user request, September 10, 2026
+
+Make simplicity and human ownership the default at the top of the agent
+instructions: no gold-plating, unnecessary process or jargon. Explain any
+necessary complexity before adding it. Strengthen Rule 10 and its generated
+checklist rather than create another rule.
+
+Principle: always reduce cognitive overload for the human so they can understand
+and own the work. State it in the agent instructions and Rule 10, not only here.
+Preserve core facts, relevant context, risks and uncertainty: simplify the
+presentation, not the substance.
+
+Decision: user request, October 16, 2026
 
 ### Pseudonymize outbound queries
 

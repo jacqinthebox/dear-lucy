@@ -1,17 +1,17 @@
 #!/bin/bash
 
-append_gitignore_section() {
-    local marker="$1" pattern
-    shift
+append_ignore_section() {
+    local file="$1" marker="$2" pattern
+    shift 2
 
     for pattern in "$@"; do
-        if [ -f .gitignore ] && grep -Fqx -- "$pattern" .gitignore; then
+        if [ -f "$file" ] && grep -Fqx -- "$pattern" "$file"; then
             continue
         fi
-        if [ ! -f .gitignore ] || ! grep -Fqx -- "$marker" .gitignore; then
-            printf '\n%s\n' "$marker" >> .gitignore || return 1
+        if [ ! -f "$file" ] || ! grep -Fqx -- "$marker" "$file"; then
+            printf '\n%s\n' "$marker" >> "$file" || return 1
         fi
-        printf '%s\n' "$pattern" >> .gitignore || return 1
+        printf '%s\n' "$pattern" >> "$file" || return 1
     done
 }
 
@@ -19,7 +19,7 @@ main() (
 local RED GREEN YELLOW NC
 local SKIP_PRECOMMIT LUCY_REF choice_input c script_dir repo_root instructions config work_tree
 local has_terraform has_python has_js has_kubernetes has_php
-local checkov_frameworks pattern tracked_ai_files
+local checkov_frameworks pattern tracked_ai_files exclude_file
 local -a choices AI_GITIGNORE_PATTERNS LOCAL_GITIGNORE_PATTERNS
 
 # Colors
@@ -81,6 +81,11 @@ LUCY_REF="See $script_dir/AGENTS.md"
 for instructions in AGENTS.md CLAUDE.md; do
     if [ "$instructions" -ef "$script_dir/AGENTS.md" ]; then
         printf '%s is the Lucy source, skipping\n' "$instructions"
+    elif [ "$SKIP_PRECOMMIT" = false ] &&
+        git ls-files --error-unmatch -- "$instructions" >/dev/null 2>&1; then
+        # A tracked file would carry the reference into the repository.
+        # The global install already loads Lucy in every agent.
+        printf '%s is tracked, left unchanged so Lucy stays local\n' "$instructions"
     elif [ -f "$instructions" ] && grep -Fqx -- "$LUCY_REF" "$instructions"; then
         printf '%s already references Lucy, skipping\n' "$instructions"
     else
@@ -132,16 +137,20 @@ if [ "$SKIP_PRECOMMIT" = false ]; then
         "Temporary Items"
     )
 
-    append_gitignore_section "# AI tooling managed by dear-lucy" \
+    # .git/info/exclude is never committed, so the repository shows no sign
+    # of Lucy. git rev-parse resolves it for worktrees and .git files too.
+    exclude_file="$(git rev-parse --git-path info/exclude)" || return 1
+    mkdir -p "$(dirname -- "$exclude_file")" || return 1
+    append_ignore_section "$exclude_file" "# AI tooling managed by dear-lucy" \
         "${AI_GITIGNORE_PATTERNS[@]}" || return 1
-    append_gitignore_section "# JetBrains and macOS managed by dear-lucy" \
+    append_ignore_section "$exclude_file" "# JetBrains and macOS managed by dear-lucy" \
         "${LOCAL_GITIGNORE_PATTERNS[@]}" || return 1
 
-    echo -e "${GREEN}Updated .gitignore for local AI, IDE, and macOS files${NC}"
+    echo -e "${GREEN}Updated .git/info/exclude for local AI, IDE, and macOS files${NC}"
 
     tracked_ai_files="$(git ls-files -- "${AI_GITIGNORE_PATTERNS[@]}")" || return 1
     if [ -n "$tracked_ai_files" ]; then
-        echo -e "${YELLOW}The following AI files are already tracked and are not affected by .gitignore:${NC}"
+        echo -e "${YELLOW}The following AI files are already tracked and are not affected by the exclude:${NC}"
         while IFS= read -r pattern; do
             echo "  $pattern"
         done <<< "$tracked_ai_files"
