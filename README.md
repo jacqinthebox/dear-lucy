@@ -50,9 +50,12 @@ cd your-project
 ```
 
 The init script will:
-- Create or update `AGENTS.md` and `CLAUDE.md` without replacing project instructions
-- Add a `.gitignore` section for local AI files and `local-docs/`
-- Add missing JetBrains (`.idea/`, `*.iml`) and macOS ignore patterns without duplicating existing entries
+- Create or update `AGENTS.md` and `CLAUDE.md` without replacing project instructions.
+  A file the repository already tracks is left unchanged, so the Lucy reference
+  never reaches a commit; the global install loads Lucy anyway
+- Add local AI files, `local-docs/`, JetBrains (`.idea/`, `*.iml`) and macOS
+  patterns to `.git/info/exclude`, not `.gitignore`. The exclude file is never
+  committed, so the repository shows no sign of Lucy
 - Create .pre-commit-config.yaml (asks which stack)
 - Install pre-commit hooks
 
@@ -172,6 +175,34 @@ initialization still adds project instruction references and Git hook setup.
 Do not rely on a parent workspace's instruction file being discovered by every
 agent when starting inside a child repository.
 
+### Custom agents
+
+`./install.sh` also links the dear-lucy agents (`dear-lucy-*-agent`) into
+Claude Code, OpenCode and Copilot CLI. Each runtime gets its own generated
+file from `agents/source/`, because the three read different frontmatter.
+
+| Agent              | Installed agents             | Start as session agent (paced)         | Delegate as subagent          |
+|--------------------|------------------------------|----------------------------------------|-------------------------------|
+| Claude Code        | `~/.claude/agents`           | `claude --agent <name>`                | "use <name> to ..."           |
+| OpenCode           | `~/.config/opencode/agents`  | Tab, or `opencode run --agent <name>`  | `@<name>`                     |
+| GitHub Copilot CLI | `~/.copilot/agents`          | `/agent`, or `copilot --agent <name>`  | "use <name> to ..."           |
+
+Onboarding, architecture and QA are paced: they stop after each topic and
+wait for you, so start them as the session agent. Started as a subagent,
+they cannot wait for you between topics. Coder, terraform-build and
+azure-diagram take one task and return one result, so delegate them.
+
+Onboarding and QA are read-only: Claude Code removes Edit and Write,
+OpenCode denies edits and asks before shell commands, and Copilot CLI limits
+them to read, search, execute, web, agent and skill tools. Shell access
+remains in all three, so read-only there still rests on the instructions.
+
+Copilot CLI only offers paced agents through `/agent` or `--agent`; task
+agents can also be delegated to. Copilot checks the resolved path of a
+symlinked skill, so it asks before reading the skills' reference files in
+`~/dear-lucy`. Trust that folder once by adding it to `trustedFolders` in
+`~/.copilot/config.json`, or pass `--add-dir ~/dear-lucy` per session.
+
 ### Pi
 
 No settings edit is needed for the shared `~/.agents/skills` installation.
@@ -235,7 +266,7 @@ For the blocking gates, `hooks/` ships three tested scripts:
 | Script                           | Denies                                        |
 |----------------------------------|-----------------------------------------------|
 | `block-terraform-apply.sh`       | terraform/tofu apply and destroy              |
-| `block-push-to-main.sh`          | git push touching main or master              |
+| `block-push-to-main.sh`          | git push touching main or master; asks for any other push outside god mode |
 | `scan-staged-secrets.sh`         | git commit with staged secrets, via gitleaks  |
 
 Install and wiring: `hooks/claude-hooks.md`. They need `jq` on PATH.
@@ -257,6 +288,7 @@ Install and wiring: `hooks/claude-hooks.md`. They need `jq` on PATH.
 | dear-lucy-yolo            | Autonomous batch mode, opt-in    |
 | dear-lucy-god-mode         | Skips commit/push/apply approval, opt-in |
 | dear-lucy-explain      | Reconstruct decisions as ADRs    |
+| dear-lucy-repo-sync    | Safely pull repositories and summarize changes |
 
 See `AGENTS.md` for when to load each skill.
 
@@ -274,6 +306,11 @@ dear-lucy-core-principles/references/blocking-rules.md   source
   -> GEMINI.md
   -> .github/copilot-instructions.md
   -> .github/instructions/*.instructions.md
+
+agents/source/*.md                                       source
+  -> agents/claude/*.md
+  -> agents/opencode/*.md
+  -> agents/copilot/*.md
 ```
 
 Edit the source, then run `make sync-agents`. A pre-commit hook runs

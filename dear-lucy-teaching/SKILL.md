@@ -16,6 +16,8 @@ While active:
 - no implementation advice beyond what explains the current
   pipeline step
 - practical, beginner-friendly, grounded in what we actually did
+- concise: answer only what was asked, max 2 paragraphs; no tables,
+  step lists or extra context unless asked
 
 This overrides the default writing style (peer audience) for the
 session. It stays active until the user says "stop teaching" or the

@@ -5,8 +5,8 @@ description: >-
   into a draw.io diagram with official Azure icons - either a solution
   architecture or an entity relationship diagram (ERD). Grounds the design in a
   Microsoft reference architecture and cites it.
-disable-model-invocation: true
-userInvocable: true
+access: write
+interaction: task
 ---
 
 # Lucy Azure Diagram Agent

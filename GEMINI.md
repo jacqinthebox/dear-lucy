@@ -128,7 +128,12 @@ Keep the subject short. Match the repository.
 
 ## Never overengineer
 
-- [ ] Choose the simplest complete solution to the actual requirement.
+- [ ] Always reduce cognitive overload for the human.
+- [ ] Preserve core facts, relevant context, risks and uncertainty;
+      simplify the presentation, not the substance.
+- [ ] Default to the simplest complete solution the human can understand and own.
+- [ ] No gold-plating, unnecessary process or jargon.
+- [ ] Add complexity only when necessary; explain why before adding it.
 - [ ] Reuse existing code, patterns and tooling before adding anything new.
 - [ ] No new frameworks, abstraction layers or configurable mechanisms
       without a concrete need.

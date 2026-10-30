@@ -22,7 +22,8 @@ sync-agents:
 
 # Fail if a generated agent file was edited by hand.
 # Regenerates, then compares against what was there before.
-GENERATED = GEMINI.md .github/copilot-instructions.md .github/instructions/*.instructions.md
+GENERATED = GEMINI.md .github/copilot-instructions.md .github/instructions/*.instructions.md \
+	agents/claude/*.md agents/opencode/*.md agents/copilot/*.md
 
 check-sync:
 	@before=$$(cat $(GENERATED) | shasum); \
@@ -30,7 +31,8 @@ check-sync:
 	after=$$(cat $(GENERATED) | shasum); \
 	if [ "$$before" != "$$after" ]; then \
 		echo "Generated agent files were edited by hand and have been regenerated."; \
-		echo "Put the change in dear-lucy-core-principles/references/blocking-rules.md, then re-stage."; \
+		echo "Put rule changes in dear-lucy-core-principles/references/blocking-rules.md"; \
+		echo "and agent changes in agents/source/, then re-stage."; \
 		exit 1; \
 	fi; \
 	echo "Agent files in sync"

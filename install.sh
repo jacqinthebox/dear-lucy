@@ -88,8 +88,8 @@ install_to() {
 }
 
 main() (
-local SCRIPT_DIR copilot_home codex_home opencode_config target lucy_block agents_dir agent name
-local -a TARGETS AGENT_TARGETS
+local SCRIPT_DIR copilot_home codex_home opencode_config target lucy_block agents_dir agent name runtime
+local -a TARGETS
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)" || return 1
 copilot_home="${COPILOT_HOME:-$HOME/.copilot}"
 codex_home="${CODEX_HOME:-$HOME/.codex}"
@@ -111,26 +111,30 @@ for target in "${TARGETS[@]}"; do
 done
 
 # Link custom agents into agent homes. Agents are single Markdown files
-# (not directories like skills). Copilot CLI discovers them from
-# ~/.copilot/agents; opencode discovers them from ~/.config/opencode/agents;
-# Claude Code discovers them from ~/.claude/agents.
-# The same Copilot-format file loads in all three (opencode defaults mode to
-# "all"; Claude Code ignores frontmatter fields it does not recognise).
-if ls "$SCRIPT_DIR"/agents/*.md >/dev/null 2>&1; then
-  AGENT_TARGETS=(
-    "$HOME/.claude/agents"
-    "$copilot_home/agents"
-    "$opencode_config/agents"
-  )
-  for agents_dir in "${AGENT_TARGETS[@]}"; do
-    mkdir -p "$agents_dir" || return 1
-    for agent in "$SCRIPT_DIR"/agents/*.md; do
-      name=$(basename "$agent")
-      link_if_missing "$agent" "$agents_dir/$name" || return 1
-    done
-    echo "Agent setup completed for $agents_dir (existing conflicts left unchanged)"
+# (not directories like skills). Each runtime reads different frontmatter,
+# so sync-agents.sh generates one variant per runtime from agents/source/:
+# agents/claude -> ~/.claude/agents, agents/copilot -> ~/.copilot/agents,
+# agents/opencode -> ~/.config/opencode/agents.
+for runtime in claude copilot opencode; do
+  case "$runtime" in
+    claude) agents_dir="$HOME/.claude/agents" ;;
+    copilot) agents_dir="$copilot_home/agents" ;;
+    opencode) agents_dir="$opencode_config/agents" ;;
+  esac
+  ls "$SCRIPT_DIR/agents/$runtime"/*.md >/dev/null 2>&1 || continue
+  mkdir -p "$agents_dir" || return 1
+  for agent in "$SCRIPT_DIR/agents/$runtime"/*.md; do
+    name=$(basename "$agent")
+    # Migration: remove links to the former shared agents/<name>.md
+    if [ -L "$agents_dir/$name" ] &&
+      [ "$(readlink "$agents_dir/$name")" = "$SCRIPT_DIR/agents/$name" ]; then
+      rm "$agents_dir/$name" || return 1
+      echo "Removed old agent link $name"
+    fi
+    link_if_missing "$agent" "$agents_dir/$name" || return 1
   done
-fi
+  echo "Agent setup completed for $agents_dir (existing conflicts left unchanged)"
+done
 
 for target in "$HOME/.pi/agent" "$codex_home"; do
   if [ -s "$target/AGENTS.override.md" ]; then

@@ -61,25 +61,43 @@ test_repository() {
     git init --quiet "$project"
     printf '# Existing instructions\n' > "$project/AGENTS.md"
     printf '# Existing ignores\n.idea/\n.DS_Store\ncustom-file\n' > "$project/.gitignore"
+    cp "$project/.gitignore" "$TEST_DIR/original.gitignore"
     run_init "$project" <<< '1'
     assert_instructions "$project"
     grep -Fqx '# Existing instructions' "$project/AGENTS.md"
-    grep -Fqx custom-file "$project/.gitignore"
+    # Lucy leaves no trace in committable files: ignores go to the local exclude.
+    cmp "$project/.gitignore" "$TEST_DIR/original.gitignore"
     for pattern in '.idea/' '*.iml' '.DS_Store' '._*' 'local-docs/' '.agents/' 'AGENTS.override.md'; do
-        test "$(grep -Fxc -- "$pattern" "$project/.gitignore")" -eq 1
+        test "$(grep -Fxc -- "$pattern" "$project/.git/info/exclude")" -eq 1
     done
-    for pattern in '.idea/workspace.xml' 'project.iml' '.DS_Store' '._metadata' 'local-docs/note.md'; do
+    for pattern in '.idea/workspace.xml' 'project.iml' '.DS_Store' '._metadata' 'local-docs/note.md' 'AGENTS.md' 'CLAUDE.md'; do
         git -C "$project" check-ignore -q -- "$pattern"
     done
+    cp "$project/.git/info/exclude" "$TEST_DIR/first.exclude"
     cp "$project/.gitignore" "$TEST_DIR/first.gitignore"
     cp "$project/AGENTS.md" "$TEST_DIR/first.AGENTS.md"
     cp "$project/CLAUDE.md" "$TEST_DIR/first.CLAUDE.md"
     cp "$project/.pre-commit-config.yaml" "$TEST_DIR/first.config"
     run_init "$project" </dev/null
+    cmp "$project/.git/info/exclude" "$TEST_DIR/first.exclude"
     cmp "$project/.gitignore" "$TEST_DIR/first.gitignore"
     cmp "$project/AGENTS.md" "$TEST_DIR/first.AGENTS.md"
     cmp "$project/CLAUDE.md" "$TEST_DIR/first.CLAUDE.md"
     cmp "$project/.pre-commit-config.yaml" "$TEST_DIR/first.config"
+}
+
+test_tracked_instructions_untouched() {
+    local project="$TEST_DIR/tracked"
+    git init --quiet "$project"
+    printf '# Team instructions\n' > "$project/AGENTS.md"
+    git -C "$project" add AGENTS.md
+    git -C "$project" -c user.name=t -c user.email=t@t commit --quiet -m init
+    run_init "$project" <<< '1'
+    git -C "$project" diff --quiet -- AGENTS.md || fail "Tracked AGENTS.md was changed"
+    grep -Fq 'AGENTS.md is tracked, left unchanged' "$TEST_DIR/output"
+    grep -Fqx "See $ROOT/AGENTS.md" "$project/CLAUDE.md"
+    test -z "$(git -C "$project" status --porcelain -- AGENTS.md CLAUDE.md .gitignore)" ||
+        fail "Lucy files show up in git status"
 }
 
 test_subdirectory_and_git_file() {
@@ -123,10 +141,11 @@ test_failures() {
     unset PRE_COMMIT_STATUS
     assert_no_success
     grep -Fq 'hook installation failed' "$TEST_DIR/output"
-    for file in AGENTS.md CLAUDE.md .gitignore .pre-commit-config.yaml; do
-        project="$TEST_DIR/write-failure-$file"
+    for file in AGENTS.md CLAUDE.md .git/info/exclude .pre-commit-config.yaml; do
+        project="$TEST_DIR/write-failure-${file//\//-}"
         git init --quiet "$project"
-        mkdir "$project/$file"
+        rm -f "$project/$file"
+        mkdir -p "$project/$file"
         if run_init "$project" <<< '1'; then
             fail "Ignored failed write to $file"
         fi
@@ -168,8 +187,13 @@ test_installation() {
         done
     done
     grep -Fq '<!-- dear-lucy:start -->' "$HOME/.config/opencode/AGENTS.md"
-    for target in "$HOME/.claude/agents" "$HOME/.copilot/agents" "$HOME/.config/opencode/agents"; do
-        for agent in "$ROOT"/agents/*.md; do
+    for runtime in claude copilot opencode; do
+        case "$runtime" in
+            claude) target="$HOME/.claude/agents" ;;
+            copilot) target="$HOME/.copilot/agents" ;;
+            opencode) target="$HOME/.config/opencode/agents" ;;
+        esac
+        for agent in "$ROOT/agents/$runtime"/*.md; do
             test "$target/$(basename "$agent")" -ef "$agent"
         done
     done
@@ -188,6 +212,52 @@ test_installation() {
         test "$custom_opencode/skills/$(basename "$(dirname "$skill")")/SKILL.md" -ef "$skill"
     done
     grep -Fq '<!-- dear-lucy:start -->' "$custom_opencode/AGENTS.md"
+}
+
+test_agent_link_migration() {
+    local name=dear-lucy-qa-agent.md
+    export HOME="$TEST_DIR/agent-migration-home"
+    mkdir -p "$HOME/.claude/agents"
+    ln -s "$ROOT/agents/$name" "$HOME/.claude/agents/$name"
+    bash "$ROOT/install.sh" > "$TEST_DIR/output" 2>&1
+    test "$HOME/.claude/agents/$name" -ef "$ROOT/agents/claude/$name"
+    grep -Fq "Removed old agent link $name" "$TEST_DIR/output"
+}
+
+# Print the top-level frontmatter keys of an agent file.
+frontmatter_keys() {
+    awk 'NR == 1 { next } /^---$/ { exit } /^[a-zA-Z-]+:/ { sub(/:.*/, ""); print }' "$1"
+}
+
+test_agent_profiles() {
+    local src name key runtime
+    for src in "$ROOT"/agents/source/*.md; do
+        name=$(basename "$src")
+        for runtime in claude copilot opencode; do
+            test -f "$ROOT/agents/$runtime/$name" || fail "Missing agents/$runtime/$name"
+        done
+        # opencode passes unknown keys to the model provider.
+        for key in $(frontmatter_keys "$ROOT/agents/opencode/$name"); do
+            case "$key" in description|mode|permission) ;;
+                *) fail "agents/opencode/$name: key $key reaches the provider" ;; esac
+        done
+        # Copilot hides model-disabled agents from delegation entirely.
+        if grep -Fqx 'interaction: paced' "$src"; then
+            grep -Fqx 'disable-model-invocation: true' "$ROOT/agents/copilot/$name" ||
+                fail "agents/copilot/$name: paced agent can be delegated to"
+        else
+            grep -Fqx 'disable-model-invocation: false' "$ROOT/agents/copilot/$name" ||
+                fail "agents/copilot/$name: task agent cannot be delegated to"
+        fi
+        if grep -Fqx 'access: read-only' "$src"; then
+            grep -Fq 'tools: [read, search, execute, web, agent, skill]' "$ROOT/agents/copilot/$name" ||
+                fail "agents/copilot/$name: read-only agent can edit"
+            grep -Fqx 'disallowedTools: Edit, Write, NotebookEdit' "$ROOT/agents/claude/$name" ||
+                fail "agents/claude/$name: read-only agent can edit"
+            grep -Fqx '  edit: deny' "$ROOT/agents/opencode/$name" ||
+                fail "agents/opencode/$name: read-only agent can edit"
+        fi
+    done
 }
 
 test_installation_conflicts() {
@@ -221,9 +291,9 @@ test_installation_conflicts() {
     fi
 }
 
-for test_case in test_workspace test_repository test_subdirectory_and_git_file \
+for test_case in test_workspace test_repository test_tracked_instructions_untouched test_subdirectory_and_git_file \
     test_invalid_input test_failures test_sourced_execution test_installation \
-    test_installation_conflicts; do
+    test_agent_link_migration test_agent_profiles test_installation_conflicts; do
     "$test_case"
     printf 'PASS: %s\n' "$test_case"
 done

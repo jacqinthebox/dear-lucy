@@ -70,7 +70,7 @@ tested, not snippets to retype.
 | Script                            | Enforces                                      |
 |-----------------------------------|-----------------------------------------------|
 | `hooks/block-terraform-apply.sh`  | Ground rule 6. Denies terraform/tofu apply and destroy. |
-| `hooks/block-push-to-main.sh`     | Ground rule 6. Denies git push touching main or master. |
+| `hooks/block-push-to-main.sh`     | Ground rule 6. Denies git push touching main or master; asks for every other push unless the user typed `/dear-lucy-god-mode`. |
 | `hooks/scan-staged-secrets.sh`    | Ground rule 9. Denies git commit when gitleaks finds staged secrets. |
 
 All three require `jq`. The secrets scan requires `gitleaks`, and denies

@@ -3,8 +3,9 @@ name: dear-lucy-god-mode
 description: >-
   Highest autonomy level. Load only when the user explicitly invokes
   /dear-lucy-god-mode or says "god mode". Skips the approval pause
-  for commit, push and destructive actions. Does not and cannot
-  bypass hook-enforced denials (push to main, terraform apply).
+  for commit, push and destructive actions. The only mode that may
+  push without asking. Does not and cannot bypass hook-enforced
+  denials (push to main, terraform apply).
 ---
 
 # God mode
@@ -35,7 +36,10 @@ not advice, they intercept the tool call itself. Yolo god does not
 touch them and cannot talk them down:
 
 - `block-push-to-main.sh` denies every `git push` while on
-  `main`/`master`, unconditionally.
+  `main`/`master`, unconditionally. Every other push asks the user,
+  unless the user typed `/dear-lucy-god-mode` in this session. Loading
+  this skill yourself does not count, and neither does the phrase
+  "god mode": only the typed slash command unlocks pushing.
 - `block-terraform-apply.sh` denies every `terraform`/`tofu` apply
   and destroy, unconditionally.
 - `scan-staged-secrets.sh` still scans before commit.
