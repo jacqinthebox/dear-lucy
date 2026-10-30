@@ -754,6 +754,27 @@ under. Resolved in favour of the ground rules:
 
 Decision: Jacqueline, October 30, 2026
 
+### Autonomous agents under god mode
+
+Wanted: agents that work without a pause per step. Rule 6 put a go-ahead
+before every change and the paced agents stopped after every topic or gate.
+
+Under `dear-lucy-god-mode` the human reviews twice instead: the
+architecture package (all stages run, gate decisions recorded as
+proposed, one approval) and the merge request (build, explain, verify,
+commit, push of the feature branch without asking). Paced agents return
+their full output when god mode is active or the delegation prompt says
+so. The explanation Rule 6 asks for moves into the merge request.
+
+Why opt-in and not the default: the hard blocks (push to main, terraform
+apply, staged secrets) are Claude Code hooks. Copilot, opencode, Codex,
+Gemini and Pi have none, so asking first is their only brake. Colleagues
+keep the careful default; the person who types the command chooses speed.
+God mode therefore does not apply outside Claude Code, and the generated
+blocking rules for other runtimes are unchanged.
+
+Decision: Jacqueline, October 30, 2026
+
 ---
 
 ## dear-lucy-core-sdlc

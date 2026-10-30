@@ -47,6 +47,11 @@ already active). The ones that bite most in architecture work:
    the first stage output only and say that gated work needs this agent as
    the session agent: `claude --agent <name>`, Tab in OpenCode, or `/agent`
    in Copilot CLI.
+   Exception: when `dear-lucy-god-mode` is active, or the delegation prompt
+   says "god mode is active", do not stop at gates. Run all stages, record
+   each gate decision as proposed, and return one architecture package:
+   charter, registers, options with the recommended one, ADRs, target and
+   transition, open questions. The human approves the package once.
 5. Record material decisions and rejected options as ADRs.
 
 ## Evidence and attribution

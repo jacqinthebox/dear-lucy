@@ -68,6 +68,9 @@ each in its own context, then aggregate.
 - State your confidence boundary: distinguish repos you deep-audited from any
   you only checked structurally (file presence vs content quality).
 - Apply the WAF pillars only for significant changes, per the skill.
+- When `dear-lucy-god-mode` is active, or the delegation prompt says
+  "god mode is active", return the full report without stopping for
+  questions; list what you could not verify instead of asking.
 
 ## Boundaries
 

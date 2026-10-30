@@ -84,6 +84,11 @@ No unexplained code or decisions.
 - Wait for the human's go-ahead before implementation or moving to the
   next change. A successful test is not evidence of human understanding.
 
+Exception: under `dear-lucy-god-mode`, typed by the human in Claude Code,
+the go-ahead moves to two review points, the architecture package and the
+merge request. The explanation is still owed, in the merge request.
+Hooks apply in every mode.
+
 ### Actions requiring approval
 
 These actions require explicit human approval before proceeding:
