@@ -269,6 +269,30 @@ the evidence allowed.
 
 Decision: user request, November 1, 2026
 
+### Evidence, scope, and interaction rules
+
+Rule 4 defines sketch and exact modes and requires verified or inferred claim labels.
+Rule 6 limits clarification to one round of up to three decision-changing questions.
+Rule 10 limits implementation to requested scope and leaves extras as suggestions.
+Rule 11 requires sources that establish verified claims.
+The interaction reference defines concise answer shapes and points question policy to Rule 6.
+
+Reason: vague summaries did not tell the agent how to handle uncertainty,
+clarifying questions, scope, or answer length.
+
+Decision: user request, November 1, 2026
+
+### Framework maintainer skill
+
+Move the dear-lucy maintenance and language-skill procedures from AGENTS.md
+into an on-demand skill. Keep only a load pointer in AGENTS.md.
+Add the skill to the AGENTS.md and README.md discovery tables.
+
+Reason: these procedures apply only when changing dear-lucy itself.
+Loading them in every project adds irrelevant instruction context.
+
+Decision: user request, November 1, 2026
+
 A fifth agent, dear-lucy-terraform-build, wraps the dear-lucy-terraform skill
 for standards but adds what a skill cannot do inline: it discovers the right
 Azure Verified Module (AVM) on the Terraform registry, pins its latest
@@ -671,6 +695,35 @@ presentation, not the substance.
 
 Decision: user request, October 16, 2026
 
+Keep the always-loaded simplicity instructions in the generated Rule 10.
+Remove the duplicate hand-written opening paragraph from AGENTS.md.
+
+Decision: user request, November 1, 2026
+
+### Evidence, scope, and interaction rules
+
+Rule 4 defines sketch and exact modes and requires verified or inferred claim labels.
+Rule 6 limits clarification to one round of up to three decision-changing questions.
+Rule 10 limits implementation to requested scope and leaves extras as suggestions.
+Rule 11 requires sources that establish verified claims.
+The interaction reference defines concise answer shapes and points question policy to Rule 6.
+
+Reason: vague summaries did not tell the agent how to handle uncertainty,
+clarifying questions, scope, or answer length.
+
+Decision: user request, November 1, 2026
+
+### Framework maintainer skill
+
+Move the dear-lucy maintenance and language-skill procedures from AGENTS.md
+into an on-demand skill. Keep only a load pointer in AGENTS.md.
+Add the skill to the AGENTS.md and README.md discovery tables.
+
+Reason: these procedures apply only when changing dear-lucy itself.
+Loading them in every project adds irrelevant instruction context.
+
+Decision: user request, November 1, 2026
+
 ### Pseudonymize outbound queries
 
 Rule 13 in ground-rules.md. Anything the agent sends to the internet
@@ -704,10 +757,33 @@ Decision: Jacqueline, September 3, 2026
 
 The hand-maintained summary of ground rules in AGENTS.md listed 8 of
 13 rules: drift the DRY principle warns about. sync-agents.sh now
-regenerates that list from the rule headings and first paragraph of
+regenerates that list from the rule headings and opening paragraph of
 ground-rules.md, same mechanism as GEMINI.md.
 
 Decision: Jacqueline, October 8, 2026
+
+Preserve the whole opening paragraph instead of only its first sentence.
+Keep opening lists and lists introduced by a paragraph ending in a colon.
+Join list items in their original order with semicolons.
+Wrap each generated rule at 160 characters with indented continuation lines.
+Allow at most three lines per rule.
+If a paragraph exceeds that limit, fail with a request to shorten its source.
+Leave the existing AGENTS.md unchanged on failure.
+Do not silently truncate instructions.
+
+Reason: first-sentence summaries omitted operational instructions.
+The three-line limit keeps the always-loaded list brief without adding
+a second owner for summaries.
+
+Decision: user request, November 1, 2026
+
+### User context in AGENTS.md
+
+Add the human-supplied "About me" section to the hand-written part of AGENTS.md.
+It describes the intended audience and working context.
+It does not replace the canonical interaction or ground rules.
+
+Decision: user request, November 1, 2026
 
 ### opencode as install target
 

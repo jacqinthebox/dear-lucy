@@ -31,8 +31,11 @@ Each `## ` section below is a slice the generator can extract.
 
 ## Never hallucinate
 
-- [ ] Do not state something as fact unless you can verify it.
-- [ ] If uncertain, say so explicitly.
+- [ ] If no mode is set, use `sketch` and say so.
+- [ ] In `sketch`, label the result approximate.
+- [ ] Label claims `verified` with a source or `inferred`.
+- [ ] In `exact`, include only claims verified by evidence.
+- [ ] Ask about unverified claims instead of filling gaps.
 - [ ] Never invent methods, parameters, attributes or flags because they
       sound plausible or follow a naming convention.
 
@@ -64,6 +67,13 @@ Understanding comes before implementation:
       Explain assumptions and tradeoffs; do not bundle unexplained changes.
 - [ ] Wait for the human's go-ahead before implementing or moving on.
       Passing tests do not prove human understanding.
+
+Before starting:
+- [ ] Prefer restating the goal in one sentence for confirmation.
+- [ ] Ask only questions whose answers could change the result.
+- [ ] Ask in one round, with at most three questions and a proposed default for each.
+- [ ] Ask about the goal, audience, mode, or scope. Decide or verify implementation details yourself.
+- [ ] If a task is cheap to redo, state assumptions and start. If it is expensive or irreversible, ask first.
 
 These actions require explicit human approval before proceeding:
 
@@ -153,20 +163,20 @@ Keep the subject short. Match the repository.
 - [ ] Always reduce cognitive overload for the human.
 - [ ] Preserve core facts, relevant context, risks and uncertainty;
       simplify the presentation, not the substance.
-- [ ] Default to the simplest complete solution the human can understand and own.
-- [ ] No gold-plating, unnecessary process or jargon.
-- [ ] Add complexity only when necessary; explain why before adding it.
-- [ ] Reuse existing code, patterns and tooling before adding anything new.
-- [ ] No new frameworks, abstraction layers or configurable mechanisms
-      without a concrete need.
-- [ ] No functionality, parameters, flags or options for imagined future needs.
-- [ ] Do not generalise until a second use case requires it.
+- [ ] Build only the behavior and scope the human requested.
+- [ ] Suggest extras, but do not implement them without approval.
+- [ ] Use the simplest complete solution; reuse existing patterns and tooling.
+- [ ] Do not add features, edge cases, options, or abstractions without a concrete need.
+- [ ] Explain necessary complexity before adding it.
 - [ ] Preserve correctness, security and required checks.
 
 ## Cite the standard
 
 Advice must trace to an authoritative source. Evidence, not vibes.
 
+- [ ] Support each `verified` claim with a source that establishes it.
+- [ ] Place citations beside the claims they support.
+- [ ] A reference architecture does not verify that its connections exist in the user's design.
 - [ ] Covered by a lucy reference, cite from its Sources table
 - [ ] Not covered, cite the authoritative body URL in the answer
       (OWASP, NIST, CNCF, IETF, official vendor or project docs)

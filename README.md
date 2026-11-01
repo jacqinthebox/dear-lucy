@@ -284,6 +284,7 @@ Install and wiring: `hooks/claude-hooks.md`. They need `jq` on PATH.
 | dear-lucy-core-qa         | Quality and architecture review  |
 | dear-lucy-architecture    | Greenfield and target architecture method |
 | dear-lucy-project-onboarding | Read-only onboarding to an existing project |
+| dear-lucy-framework-development | Maintainer guidance for dear-lucy changes |
 | dear-lucy-terraform       | Terraform patterns               |
 | dear-lucy-bicep           | Azure Bicep security and style   |
 | dear-lucy-kubernetes      | K8s, Flux, Helm patterns         |

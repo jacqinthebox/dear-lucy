@@ -8,7 +8,7 @@
 # inline. Generating them is what keeps the copies from drifting.
 #
 # Also regenerates the ground rule list in AGENTS.md, from the rule
-# headings and first sentences of ground-rules.md.
+# headings and opening paragraphs of ground-rules.md.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -205,21 +205,33 @@ for runtime in claude opencode copilot; do
   done
 done
 
-# One line per '## Rule N: Title' in ground-rules.md:
-# number, title, first sentence of the rule's first paragraph.
+# Preserve opening paragraphs and lists in at most three 160-character lines.
 gen_ground_rules() {
   awk '
-    function finish() {
+    function finish(s, words, count, i, line, text, lines, prefix) {
       if (!active) return
       s = para
       if (s ~ /^- /) {
         sub(/^- /, "", s)
-        sub(/[.!?]$/, "", s)
-      } else {
-        if (match(s, /[.?!] /)) s = substr(s, 1, RSTART)
-        sub(/[[:space:]]*[.:]?[[:space:]]*$/, "", s)
       }
-      printf "%d. %s - %s\n", n, name, s
+      prefix = sprintf("%d. %s - ", n, name)
+      line = prefix; text = ""; lines = 1
+      count = split(s, words, /[[:space:]]+/)
+      for (i = 1; i <= count; i++) {
+        if (length(line) + length(words[i]) + 1 > 160 && line != prefix) {
+          text = text line "\n"
+          line = "   " words[i]
+          lines++
+        } else {
+          line = line (line == prefix ? "" : " ") words[i]
+        }
+      }
+      if (lines > 3) {
+        printf "Rule %d opening paragraph exceeds three lines; shorten it in ground-rules.md.\n", n > "/dev/stderr"
+        failed = 1
+        exit 1
+      }
+      print text line
       active = 0
     }
     /^## Rule [0-9]+/ {
@@ -229,20 +241,39 @@ gen_ground_rules() {
       n = t + 0
       name = t
       sub(/^[0-9]+:[[:space:]]*/, "", name)
-      para = ""; started = 0; active = 1
+      para = ""; started = 0; active = 1; inlist = 0; awaitinglist = 0
       next
     }
     /^## / { finish(); active = 0; next }
     active {
       if (!started) {
         if (/^[[:space:]]*$/ || /^#/) next
-        para = $0; started = 1; next
+        para = $0; started = 1
+        if (para ~ /^(- |[0-9]+\.[[:space:]])/) {
+          sub(/^(- |[0-9]+\.[[:space:]]+)/, "", para)
+          inlist = 1
+        }
+        next
       }
-      if (/^[[:space:]]*$/ || /^#/ || /^[0-9]+\./ || /^\|/ || /^`/) { finish(); next }
-      if (/^- /) { finish(); next }
+      if (/^[[:space:]]*$/) {
+        if (!inlist && para ~ /:$/) awaitinglist = 1
+        else finish()
+        next
+      }
+      if (/^#/ || /^\|/ || /^`/) { finish(); next }
+      if (/^- / || /^[0-9]+\.[[:space:]]/) {
+        if (inlist || awaitinglist || para ~ /:$/) {
+          item = $0
+          sub(/^(- |[0-9]+\.[[:space:]]+)/, "", item)
+          para = para (inlist ? "; " : " ") item
+          inlist = 1; awaitinglist = 0
+        } else finish()
+        next
+      }
+      if (awaitinglist) { finish(); next }
       para = para " " $0
     }
-    END { finish() }
+    END { if (!failed) finish() }
   ' "$GROUND"
 }
 
@@ -252,9 +283,12 @@ regen_agents_md() {
   local out="$SCRIPT_DIR/AGENTS.md" tmp list
   tmp="$(mktemp)"
   list="$(mktemp)"
-  gen_ground_rules > "$list"
+  if ! gen_ground_rules > "$list"; then
+    rm -f "$tmp" "$list"
+    return 1
+  fi
   GR_BANNER="<!-- Rule list generated from ground-rules.md by sync-agents.sh. Do not edit. -->"
-  awk -v listfile="$list" -v banner="$GR_BANNER" '
+  if ! awk -v listfile="$list" -v banner="$GR_BANNER" '
     $0 == "## Ground rules (always active)" {
       insec = 1
       print
@@ -269,7 +303,11 @@ regen_agents_md() {
     insec && /^Full reference:/ { insec = 0; print; next }
     insec { next }
     { print }
-  ' "$out" > "$tmp" && mv "$tmp" "$out"
+  ' "$out" > "$tmp"; then
+    rm -f "$tmp" "$list"
+    return 1
+  fi
+  mv "$tmp" "$out"
   rm -f "$list"
   echo "Updated AGENTS.md ground rule list"
 }

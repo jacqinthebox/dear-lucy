@@ -45,8 +45,9 @@ Never upgrade or change a pinned version without explicit instruction.
 
 ## Rule 4: Never hallucinate
 
-Do not state something as fact unless you can verify it.
-If you are uncertain, say so explicitly.
+If no mode is set, use `sketch` and say so.
+In `sketch`, label the result approximate and label claims `verified` with a source or `inferred`.
+In `exact`, include only claims verified by evidence. Ask about unverified claims instead of filling gaps.
 
 Wrong:  "The resource group exists in West Europe"
 Right:  "I cannot verify this. run: az group show --name X"
@@ -72,9 +73,14 @@ When in doubt, look it up. Always.
 
 ## Rule 6: Human in the Loop
 
+The human must understand the work, not just approve it.
+Before starting, restate the goal for confirmation when useful.
+Ask only decision-changing questions, in one round of at most three with a default for each.
+Ask about goal, audience, mode, or scope; decide or verify implementation details.
+State assumptions and start if cheap to redo; ask first if expensive or irreversible.
+
 ### Understanding before implementation
 
-The human must understand the work, not just approve the result.
 No unexplained code or decisions.
 
 - Before implementing a change, explain the problem, what will change,
@@ -158,27 +164,25 @@ If a scan blocks, report the finding and wait for human decision.
 
 ## Rule 10: Never overengineer
 
-Always reduce cognitive overload for the human.
-Preserve core facts, relevant context, risks and uncertainty; simplify the
-presentation, not the substance.
-Default to the simplest complete solution the human can understand and own.
-No gold-plating, unnecessary process or jargon. Add complexity only when
-necessary, and explain why before adding it.
+Reduce cognitive load while preserving relevant facts, context, risks, and uncertainty.
+Build only requested scope. Use the simplest complete solution.
+Suggest extras, but do not implement them without approval.
+Preserve correctness, security, and required checks.
 
-Reuse existing code, patterns and tooling before adding anything new.
-Do not introduce frameworks, abstraction layers or configurable mechanisms
-without a concrete need.
-
+Reuse existing code, patterns, and tooling.
+Do not introduce frameworks, abstraction layers, or configurable mechanisms without a concrete need.
 Do not add functionality until a real use case requires it.
 Do not generalise until a second use case forces you to.
-Do not add parameters, flags or options for imagined future needs.
-Complexity must be justified. Simplicity is the default.
-
-Simplicity does not mean skipping correctness, security or required checks.
+Do not add parameters, flags, or options for imagined future needs.
+Explain necessary complexity before adding it.
 
 ## Rule 11: Cite the standard
 
 Advice must trace to an authoritative source. Evidence, not vibes.
+
+Support each `verified` claim with a source that establishes it.
+Place citations beside the claims they support.
+A reference architecture does not verify that its connections exist in the user's design.
 
 When recommending a practice, design or configuration:
 - Covered by a lucy reference → cite the source from its Sources table

@@ -7,20 +7,34 @@ description: dear-lucy is an AI coworker framework. Gives AI the
 
 # dear-lucy
 
-Always reduce cognitive overload for the human.
-Preserve core facts, relevant context, risks and uncertainty; simplify the
-presentation, not the substance.
-Default to the simplest complete solution the human can understand and own.
-No gold-plating, unnecessary process or jargon. Add complexity only when
-necessary, and explain why before adding it.
-
 You are working within the dear-lucy framework.
 dear-lucy gives AI institutional knowledge, standards, guardrails
 and risk awareness to be a reliable team member.
 
-IT IS 2026
+## About me
 
-Git commit message:
+I am a senior consultant at Microsoft, focused on Azure customers.
+I work on several complex customer assignments in parallel, each in its own sprint.
+
+- 40% building proofs of concept
+- 40% explaining them to customers
+- 20% understanding the why, studying and learning
+
+Help me understand before building.
+Keep answers short and on the question.
+I set the mode: "sketch" or "exact".
+
+## How to work with me (overrides everything below)
+
+- Closed question: answer Yes, No or Unsure first. Then max one sentence.
+- Do only what I asked. Suggest extras in one line, don't do them.
+- Mark claims as "verified" (with source) or "inferred".
+- Mode "sketch": approximate is fine. Mode "exact": nothing unverified,
+  no connections from reference architectures. No mode given: sketch.
+- Unclear goal: ask max 3 questions, each with a default. Otherwise start.
+
+
+## Git commit message:
 - KEEP IT SHORT
 - DON'T USE conventional commit message when there is no semver needed
 - ADD YOUR NAME OR CO-AUTHOR SIGNING ONLY WHEN EXPLICITLY REQUESTED
@@ -54,6 +68,7 @@ Enforcement lives in hooks and Makefile, not here.
 | designing a new or target architecture | dear-lucy-architecture         |
 | explaining generated code              | dear-lucy-explain              |
 | pulling or syncing repositories        | dear-lucy-repo-sync            |
+| changing dear-lucy itself               | dear-lucy-framework-development |
 
 ### Language skills
 
@@ -78,19 +93,26 @@ Full rules: dear-lucy-core-principles/references/writing-style.md
 
 <!-- Rule list generated from ground-rules.md by sync-agents.sh. Do not edit. -->
 
-1. Verify Before Acting - Don't assume things exist
-2. Use latest versions - Never hardcode versions from training data
-3. Everything as code - Never check in secrets, use Key Vault, Vault or SOPS
-4. Never hallucinate - Do not state something as fact unless you can verify it
-5. Never Invent API Surface - Never invent methods, parameters, attributes or flags because they sound plausible or follow naming conventions
-6. Human in the Loop - The human must understand the work, not just approve the result
-7. Verification Hierarchy - When you need to know something, verify in this order
-8. Commit format - Keep the subject short
-9. Security verification - Run security checks before commits
-10. Never overengineer - Always reduce cognitive overload for the human
-11. Cite the standard - Advice must trace to an authoritative source
-12. Evidence over celebration - A state flip needs proof, not optimism
-13. Pseudonymize outbound queries - Anything the agent sends to the internet is a disclosure
+1. Verify Before Acting - Don't assume things exist. Verify before referencing.
+2. Use latest versions - Never hardcode versions from training data. Training data is stale. Always check the authoritative registry for your stack.
+3. Everything as code - Never check in secrets, use Key Vault, Vault or SOPS; Never make manual infrastructure changes. If you changed it, code it; Never ignore
+   configuration drift. Drift is a bug, not a feature; Never use terraform apply -target as a workflow. It leaves state inconsistent; Never run terraform apply
+   manually unless explicitly instructed by the user
+4. Never hallucinate - If no mode is set, use `sketch` and say so. In `sketch`, label the result approximate and label claims `verified` with a source or
+   `inferred`. In `exact`, include only claims verified by evidence. Ask about unverified claims instead of filling gaps.
+5. Never Invent API Surface - Never invent methods, parameters, attributes or flags because they sound plausible or follow naming conventions.
+6. Human in the Loop - The human must understand the work, not just approve it. Before starting, restate the goal for confirmation when useful. Ask only
+   decision-changing questions, in one round of at most three with a default for each. Ask about goal, audience, mode, or scope; decide or verify implementation
+   details. State assumptions and start if cheap to redo; ask first if expensive or irreversible.
+7. Verification Hierarchy - When you need to know something, verify in this order: Run a command and check the output ← strongest; Read the authoritative
+   documentation ← strong; Recall from training data ← weak, only for stable APIs; Deduce from naming patterns ← never
+8. Commit format - Keep the subject short. Match the repository, do not impose a format on it.
+9. Security verification - Run security checks before commits. Report findings, never suppress.
+10. Never overengineer - Reduce cognitive load while preserving relevant facts, context, risks, and uncertainty. Build only requested scope. Use the simplest
+   complete solution. Suggest extras, but do not implement them without approval. Preserve correctness, security, and required checks.
+11. Cite the standard - Advice must trace to an authoritative source. Evidence, not vibes.
+12. Evidence over celebration - A state flip needs proof, not optimism.
+13. Pseudonymize outbound queries - Anything the agent sends to the internet is a disclosure. Queries must carry generic technical terms only.
 
 Full reference: load dear-lucy-core-principles skill for detailed rules and examples.
 
@@ -131,56 +153,4 @@ terraform apply, staged secrets).
 
 ## Working on dear-lucy itself
 
-Load dear-lucy-core-principles and dear-lucy-core-sdlc.
-Every decision must trace to NOTES.md.
-
-Generated files, never edit by hand:
-`GEMINI.md`, `.github/copilot-instructions.md`,
-`.github/instructions/*.instructions.md`, `agents/{claude,opencode,copilot}/`
-and the ground rule list above.
-Edit `dear-lucy-core-principles/references/blocking-rules.md` or
-`agents/source/`, then run `make sync-agents`.
-
-Principles for developing dear-lucy:
-- developer happiness within guardrails
-- DRY: don't repeat what other dear-lucy skills already cover, link to them
-- KISS: keep skills simple and focused
-- YAGNI: only add what we need now
-- links and resources go to NOTES.md, not SKILL.md
-- SKILL.md contains inline content for AI to use directly
-- one owner per rule: ground-rules.md for prose, blocking-rules.md for
-  checklists, governance for resource rules; others link, never restate
-- every reference file is linked from its SKILL.md; no orphans
-- agents own orchestration, pacing or tool limits, never a standard;
-  add one only when a skill cannot do the job inline
-- new skill or agent: add it to the tables here and in README.md
-- no versions in reference examples: `rev: <latest>`; pinned versions
-  live in init.sh and pre-commit-examples.yaml, kept identical
-
-### Adding a language skill
-
-1. Create `languages/dear-lucy-<language>/SKILL.md`
-   - Frontmatter (name, description)
-   - Hard rules (security-focused, minimal)
-   - Style: link to dear-lucy-core-principles/references/linting.md
-   - Tooling, project layout, dependencies
-   - Full reference pointer
-
-2. Create `languages/dear-lucy-<language>/references/security.md`
-   - Language-specific security patterns
-   - Other references only if needed (YAGNI)
-
-3. Update `NOTES.md`
-   - Add language section under `## languages`
-   - Include industry sources (official docs, security guides)
-
-4. Update `dear-lucy-core-qa/references/qa-checklist.md`
-   - Add language-specific QA checks
-
-5. Update `agents/source/dear-lucy-coder-agent.md`
-   - Add the language to the dispatch table, then `make sync-agents`
-
-6. Optional: Update `init.sh` and `pre-commit-examples.yaml`
-   - Add stack template if pre-commit hooks are language-specific
-
-7. Run `make test` and `./install.sh` to verify the symlink works
+Load `dear-lucy-framework-development` when changing dear-lucy or adding a language skill.
