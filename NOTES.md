@@ -252,13 +252,22 @@ paced, multi-step engagement rather than a single inline procedure:
 
 A fourth agent, dear-lucy-azure-diagram, is not a skill wrapper: it turns a
 design or statement of work into a draw.io diagram (.drawio XML with official
-Azure mscae/ icons), either a solution architecture or an ERD. It grounds the
-design in a Microsoft reference architecture (Azure Architecture Center) and
-cites it, per ground rule 11 (cite the standard) and 5 (never invent API
-surface - fall back to a labelled box when a shape id is unverified). It is a
-producer, distinct from dear-lucy-architecture which facilitates method; the
-diagram agent draws what is already decided or what a named reference
-architecture prescribes.
+Azure mscae/ icons), either a solution architecture or an ERD. It checks
+connections against the supplied design and service documentation.
+Reference architectures may fill gaps only in sketch mode.
+Each added node or connection is labeled
+"from reference architecture, not confirmed" and cites its source.
+In exact mode, it asks the human about unconfirmed connections or decisions.
+It does not fill gaps from reference architectures or assumptions.
+This applies ground rule 11 (cite the standard) and 5 (never invent API
+surface - fall back to a labelled box when a shape id is unverified).
+It is a producer, distinct from dear-lucy-architecture which facilitates method.
+
+Reason: a reference architecture does not confirm a connection in the
+assignment's design. Unlabeled fills made diagrams appear more certain than
+the evidence allowed.
+
+Decision: user request, November 1, 2026
 
 A fifth agent, dear-lucy-terraform-build, wraps the dear-lucy-terraform skill
 for standards but adds what a skill cannot do inline: it discovers the right
