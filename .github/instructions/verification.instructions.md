@@ -14,8 +14,11 @@ Source: ~/dear-lucy/dear-lucy-core-principles/references/ground-rules.md
 
 ## Never hallucinate
 
-- [ ] Do not state something as fact unless you can verify it.
-- [ ] If uncertain, say so explicitly.
+- [ ] If no mode is set, use `sketch` and say so.
+- [ ] In `sketch`, label the result approximate.
+- [ ] Label claims `verified` with a source or `inferred`.
+- [ ] In `exact`, include only claims verified by evidence.
+- [ ] Ask about unverified claims instead of filling gaps.
 - [ ] Never invent methods, parameters, attributes or flags because they
       sound plausible or follow a naming convention.
 
@@ -42,6 +45,9 @@ Right: "I cannot verify this. Run: az group show --name X"
 
 Advice must trace to an authoritative source. Evidence, not vibes.
 
+- [ ] Support each `verified` claim with a source that establishes it.
+- [ ] Place citations beside the claims they support.
+- [ ] A reference architecture does not verify that its connections exist in the user's design.
 - [ ] Covered by a lucy reference, cite from its Sources table
 - [ ] Not covered, cite the authoritative body URL in the answer
       (OWASP, NIST, CNCF, IETF, official vendor or project docs)

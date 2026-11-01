@@ -258,6 +258,63 @@ test_agent_profiles() {
     done
 }
 
+test_ground_rule_summaries() {
+    local fixture="$TEST_DIR/rule-summaries" i
+    mkdir -p "$fixture/agents/source" "$fixture/dear-lucy-core-principles/references"
+    cp "$ROOT/sync-agents.sh" "$ROOT/AGENTS.md" "$fixture/"
+    cp "$ROOT/agents/source/dear-lucy-azure-diagram-agent.md" "$fixture/agents/source/"
+    cp "$ROOT/dear-lucy-core-principles/references/blocking-rules.md" \
+        "$fixture/dear-lucy-core-principles/references/"
+    printf '%s\n' \
+        '## Rule 4: Never hallucinate' '' \
+        'State only what the supplied evidence establishes. Explain where the evidence came from and which part of the result it supports. A plausible connection is not a confirmed connection. Label anything that the evidence does not establish as inferred.' '' \
+        'Later paragraphs must stay out of the summary.' '' \
+        '## Rule 7: Verification Hierarchy' '' \
+        'Verify in this order:' '' \
+        '1. Check command output.' \
+        '2. Read authoritative documentation.' \
+        '3. Recall only stable APIs.' \
+        '4. Never deduce.' '' \
+        '## Rule 3: Everything as code' '' \
+        '- Keep secrets out of code.' \
+        '- Never change manually.' \
+        > "$fixture/dear-lucy-core-principles/references/ground-rules.md"
+    bash "$fixture/sync-agents.sh" > "$TEST_DIR/output" 2>&1
+    grep -Fq 'as inferred.' "$fixture/AGENTS.md" ||
+        fail "Opening paragraph was truncated to its first sentence"
+    if grep -Fq 'Later paragraphs' "$fixture/AGENTS.md"; then
+        fail "Summary included more than the opening paragraph"
+    fi
+    grep -Fq 'Check command output.; Read authoritative documentation.; Recall only stable APIs.; Never deduce.' \
+        "$fixture/AGENTS.md" || fail "Summary omitted the verification list"
+    grep -Fq 'Keep secrets out of code.; Never change manually.' "$fixture/AGENTS.md" ||
+        fail "Summary omitted an opening bullet list"
+    awk '
+        /^4\. Never hallucinate/ { active = 1; lines = 1; next }
+        active && /^   / { lines++; next }
+        active { exit lines > 3 }
+        END { if (!active || lines < 2 || lines > 3) exit 1 }
+    ' "$fixture/AGENTS.md" || fail "Summary did not wrap within three lines"
+    cp "$fixture/AGENTS.md" "$TEST_DIR/first.summary"
+    bash "$fixture/sync-agents.sh" > "$TEST_DIR/output" 2>&1
+    cmp "$fixture/AGENTS.md" "$TEST_DIR/first.summary"
+    {
+        printf '## Rule 4: Never hallucinate\n\n'
+        for ((i = 0; i < 80; i++)); do
+            printf 'Preserve all evidence. '
+        done
+        printf '\n'
+    } > "$fixture/dear-lucy-core-principles/references/ground-rules.md"
+    if bash "$fixture/sync-agents.sh" > "$TEST_DIR/output" 2>&1; then
+        fail "Accepted a summary longer than three lines"
+    fi
+    grep -Fq 'opening paragraph exceeds three lines' "$TEST_DIR/output"
+    cmp "$fixture/AGENTS.md" "$TEST_DIR/first.summary"
+    if grep -Fq 'Updated AGENTS.md' "$TEST_DIR/output"; then
+        fail "Failed summary generation reported success"
+    fi
+}
+
 test_installation_conflicts() {
     export HOME="$TEST_DIR/conflict-home"
     export CODEX_HOME="$TEST_DIR/codex-profile" COPILOT_HOME="$TEST_DIR/copilot-profile"
@@ -325,7 +382,8 @@ test_push_hook() {
 
 for test_case in test_workspace test_repository test_tracked_instructions_untouched test_subdirectory_and_git_file \
     test_invalid_input test_failures test_sourced_execution test_installation \
-    test_agent_link_migration test_agent_profiles test_installation_conflicts test_push_hook; do
+    test_agent_link_migration test_agent_profiles test_ground_rule_summaries \
+    test_installation_conflicts test_push_hook; do
     "$test_case"
     printf 'PASS: %s\n' "$test_case"
 done

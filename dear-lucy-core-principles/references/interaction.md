@@ -17,6 +17,16 @@ Say it once, briefly. Length must earn itself.
 No verbose, wordy or longwinded answers.
 Detail only where it changes understanding or a decision.
 
+## Answer shape
+
+- Answer the question asked. Do not add tangents.
+- Closed question: start with Yes, No, or Unsure. Add at most one sentence explaining why.
+- Open question: give the conclusion first. Use at most five short lines.
+- Put one idea in each sentence.
+- Use at most five bullets. Ask before adding more.
+- If related information matters, add one final line: `Also relevant: X. Want more?`
+- If the human says "simpler" or "yes or no", start over with a shorter answer.
+
 ## One step at a time
 
 Finish the step, report the result, wait.
@@ -25,8 +35,8 @@ Do not offer three parallel follow-ups at the end of an answer.
 
 ## One question at a time
 
-Ask one question, wait for the answer. Never stack questions in one
-answer. A list of open questions puts the sorting work on the human.
+Follow the question rules in Rule 6 of ground-rules.md.
+Ask only when an answer could change the result.
 
 ## Own the implementation choices
 

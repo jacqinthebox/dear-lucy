@@ -15,6 +15,13 @@ Understanding comes before implementation:
 - [ ] Wait for the human's go-ahead before implementing or moving on.
       Passing tests do not prove human understanding.
 
+Before starting:
+- [ ] Prefer restating the goal in one sentence for confirmation.
+- [ ] Ask only questions whose answers could change the result.
+- [ ] Ask in one round, with at most three questions and a proposed default for each.
+- [ ] Ask about the goal, audience, mode, or scope. Decide or verify implementation details yourself.
+- [ ] If a task is cheap to redo, state assumptions and start. If it is expensive or irreversible, ask first.
+
 These actions require explicit human approval before proceeding:
 
 - [ ] terraform apply, show the plan, wait for approval
