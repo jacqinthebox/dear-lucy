@@ -24,3 +24,4 @@ commit messages and comments.
 - state facts, defaults and effects. don't editorialise on why they matter
 - audience is a peer, not a customer. don't explain things the reader already knows
 - prefer tables and bullet lists over prose for anything enumerable
+- tables fit on screen: max 4 columns, short cells, sources as a list below the table, else use a numbered list
