@@ -1,0 +1,4 @@
+gradio==6.31.0
+openai==3.46.0
+presidio-analyzer==2.2.366
+presidio-anonymizer==2.2.366
