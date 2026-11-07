@@ -3,8 +3,10 @@
 OpenCode (or any OpenAI-compatible client) -> this proxy -> upstream LLM.
 
 1. Anonymizes every string in the request messages.
-2. If new values were found, holds the request until you approve it at
-   http://127.0.0.1:8000/approve. Already approved values pass silently.
+2. Holds the request until you approve it at http://127.0.0.1:8000/approve.
+   The page shows the exact anonymized text that will be sent, so you also
+   see what the anonymizer missed. Text you approved before (the client
+   resends the full history every call) passes silently.
 3. Forwards the anonymized request upstream.
 4. Puts the original values back in the reply before returning it.
 
@@ -23,10 +25,9 @@ import uuid
 from typing import Any
 
 import httpx
+from anonymizer import Anonymizer
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
-
-from anonymizer import Anonymizer
 
 UPSTREAM = os.getenv("UPSTREAM_BASE_URL", "https://api.moonshot.ai/v1").rstrip("/")
 UPSTREAM_KEY = os.getenv("UPSTREAM_API_KEY", "")
@@ -40,6 +41,7 @@ app = FastAPI()
 anon = Anonymizer()
 cache: dict[str, tuple[str, list[list[str]]]] = {}
 pending: dict[str, dict[str, Any]] = {}
+approved_texts: set[str] = set()
 upstream = httpx.AsyncClient(timeout=600)
 
 
@@ -64,21 +66,28 @@ def walk(obj: Any, fn, rows: list | None = None, key: str | None = None) -> Any:
     return obj
 
 
-async def wait_for_approval(rows: list[list[str]]) -> bool:
-    new = {r[0]: r for r in rows if r[0] not in anon.approved}
+async def wait_for_approval(texts: list[str], rows: list[list[str]]) -> bool:
+    """Hold the request until every text not sent before is approved."""
+    new = [t for t in dict.fromkeys(texts) if t not in approved_texts]
     if not new:
         return True
+    shown = {r[0]: r for r in rows if any(r[0] in t for t in new)}
     req_id = uuid.uuid4().hex[:8]
     event = asyncio.Event()
-    pending[req_id] = {"rows": list(new.values()), "event": event, "ok": False}
-    log.warning("Request %s waits for approval at /approve (%d new values)", req_id, len(new))
+    pending[req_id] = {
+        "texts": new,
+        "rows": list(shown.values()),
+        "event": event,
+        "ok": False,
+    }
+    log.warning("Request %s waits for approval at /approve", req_id)
     try:
         await asyncio.wait_for(event.wait(), APPROVAL_TIMEOUT)
     except TimeoutError:
         pass
     ok = pending.pop(req_id)["ok"]
     if ok:
-        anon.approved.update(new)
+        approved_texts.update(new)
     return ok
 
 
@@ -92,7 +101,9 @@ def to_sse(completion: dict) -> bytes:
         for i, tc in enumerate(msg.get("tool_calls") or []):
             tc["index"] = i
         delta = {k: v for k, v in msg.items() if v is not None}
-        chunks.append({**base, "choices": [{"index": choice.get("index", 0), "delta": delta}]})
+        chunks.append(
+            {**base, "choices": [{"index": choice.get("index", 0), "delta": delta}]}
+        )
         chunks.append(
             {
                 **base,
@@ -118,9 +129,16 @@ async def chat_completions(request: Request):
     body.pop("stream_options", None)
 
     rows: list[list[str]] = []
-    body["messages"] = walk(body.get("messages", []), anonymize_cached, rows)
+    texts: list[str] = []
 
-    if not await wait_for_approval(rows):
+    def anonymize_and_collect(text: str) -> tuple[str, list[list[str]]]:
+        new, found = anonymize_cached(text)
+        texts.append(new)
+        return new, found
+
+    body["messages"] = walk(body.get("messages", []), anonymize_and_collect, rows)
+
+    if not await wait_for_approval(texts, rows):
         msg = "Request not approved in the anonymizing proxy."
         return JSONResponse({"error": {"message": msg}}, status_code=403)
 
@@ -154,12 +172,18 @@ async def models():
 async def approve_page():
     parts = []
     for req_id, item in pending.items():
+        texts = "".join(
+            f"<pre style='white-space:pre-wrap'>{html.escape(t)}</pre><hr>"
+            for t in item["texts"]
+        )
         rows = "".join(
             "<tr>" + "".join(f"<td>{html.escape(c)}</td>" for c in r) + "</tr>"
             for r in item["rows"]
         )
         parts.append(
             f"<h3>Request {req_id}</h3>"
+            "<p>Text that will be sent:</p>"
+            f"{texts}"
             "<table border=1 cellpadding=4><tr><th>Placeholder</th><th>Type</th>"
             f"<th>Original</th></tr>{rows}</table>"
             f"<form method=post action=/approve/{req_id}/yes style=display:inline>"
@@ -168,8 +192,9 @@ async def approve_page():
             "<button>Reject</button></form>"
         )
     content = "".join(parts) or "<p>Nothing waiting.</p>"
+    refresh = "" if parts else "<meta http-equiv=refresh content=2>"
     return (
-        "<html><head><meta http-equiv=refresh content=2><title>Approve</title></head>"
+        f"<html><head>{refresh}<title>Approve</title></head>"
         f"<body style='font-family:sans-serif'><h2>Pending requests</h2>{content}"
         f"<p><small>{time.strftime('%H:%M:%S')}</small></p></body></html>"
     )

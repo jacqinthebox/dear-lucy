@@ -1,4 +1,4 @@
-.PHONY: fmt lint test links sync-agents check-sync pre-commit
+.PHONY: fmt lint test test-anon links sync-agents check-sync pre-commit
 
 # Fix formatting issues (trailing whitespace, end of file)
 fmt:
@@ -11,6 +11,11 @@ lint:
 
 test:
 	bash tests/setup.sh
+
+# Proxy tests. Needs the venv from anon/README.md; separate from `test`
+# because Presidio and spaCy are large.
+test-anon:
+	cd anon && python -m pytest -q
 
 # Check all markdown links (Sources tables must stay live)
 links:

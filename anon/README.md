@@ -5,7 +5,9 @@ Anonymize before anything reaches an LLM. Two tools share `anonymizer.py`
 
 - `anon_chat.py`: Gradio chat. Review each prompt, then approve.
 - `anon_proxy.py`: OpenAI-compatible proxy for coding agents like OpenCode.
-  New values wait for approval at http://127.0.0.1:8000/approve.
+  Every request with text not sent before waits for approval at
+  http://127.0.0.1:8000/approve. The page shows the exact text that will be
+  sent, including anything the anonymizer missed.
 
 ## Setup
 

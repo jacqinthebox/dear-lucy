@@ -26,6 +26,10 @@ if ((BASH_VERSINFO[0] < 5)); then
 fi
 ```
 
+Exception: scripts that must run on stock macOS Bash 3.2 before anything
+is installed, such as dear-lucy's own `install.sh` and `init.sh`, keep
+`#!/bin/bash` and skip the version check.
+
 ShellCheck clean. Fix the finding; disable a check only with a
 `# shellcheck disable=SCxxxx` line plus the reason.
 Quote every expansion: `"$var"`, `"$@"`.

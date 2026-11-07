@@ -147,6 +147,8 @@ link_if_missing "$SCRIPT_DIR/AGENTS.md" "$copilot_home/copilot-instructions.md" 
 # opencode's global AGENTS.md is personal (caveman etc.), so link-if-missing
 # cannot apply. Manage a marker-delimited block inside it instead.
 # AGENTS.md is read at session start, skills are not, hence the reminder.
+# The block is written literally; ~ and backticks are for the reader.
+# shellcheck disable=SC2016
 lucy_block='<!-- dear-lucy:start -->
 ## dear-lucy (managed by ~/dear-lucy/install.sh, do not edit inside markers)
 

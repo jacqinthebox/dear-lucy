@@ -740,6 +740,26 @@ https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32016R0679
 
 Decision: Jacqueline, October 8, 2026
 
+### anon: anonymizing chat and proxy
+
+`anon/` replaces personal and customer values with reversible placeholders
+(Microsoft Presidio) before a prompt reaches an LLM. `anon_chat.py` is a
+Gradio chat, `anon_proxy.py` an OpenAI-compatible proxy for OpenCode.
+Applies the data minimization behind Rule 13 to the model endpoint itself.
+
+The proxy holds every request with text not sent before and shows the exact
+outgoing text on the approval page. Approving only detected values would let
+anything Presidio misses leave unseen. Text approved once passes silently,
+because the client resends the full history every call.
+
+Tests run in CI and with `make test-anon`, not in `make test`: Presidio and
+spaCy are too large for the setup regression suite.
+
+https://microsoft.github.io/presidio/
+
+Decision: Jacqueline, November 6, 2026 (PR #1). Approve all new text:
+November 7, 2026
+
 ### Agent attribution in commits
 
 Commits contain no agent name or co-author trailer by default. Agent
@@ -1310,6 +1330,18 @@ given.
 | Configuration in the environment        | https://12factor.net/config (Factor III: Config)                       | 2026-09-02 |
 
 ---
+
+## dear-lucy-questionnaire
+
+Frames or re-frames an assignment as `usecase.md` in the repository root:
+use case, audience and mode, out of scope, a runnable done when, fixed
+decisions, open questions. Opt-in, builds nothing.
+
+Reason, from the skill: the file is committed so workers in other worktrees
+read it, and a checkpoint halfway catches work that drifted out of scope.
+It overrides the ground rule 6 question limit while active.
+
+Decision: Jacqueline, November 7, 2026
 
 ## languages
 

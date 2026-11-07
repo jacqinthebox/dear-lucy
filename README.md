@@ -33,6 +33,8 @@ Optional but recommended:
 | semgrep | Security-focused SAST         | `pip install semgrep` |
 | lychee  | Markdown link check, `make links` | `brew install lychee` |
 | jq      | Required by the Claude Code hook scripts | `brew install jq` |
+| terraform-docs | Terraform stack pre-commit hook `terraform_docs` | `brew install terraform-docs` |
+| tflint  | Terraform stack pre-commit hook `terraform_tflint` | `brew install tflint` |
 
 ## Installation
 
@@ -297,10 +299,14 @@ Install and wiring: `hooks/claude-hooks.md`. They need `jq` on PATH.
 | dear-lucy-god-mode         | Skips commit/push/apply approval, opt-in |
 | dear-lucy-explain      | Reconstruct decisions as ADRs    |
 | dear-lucy-repo-sync    | Safely pull repositories and summarize changes |
+| dear-lucy-questionnaire | Frame or re-frame an assignment as `usecase.md`, opt-in |
 
 See `AGENTS.md` for when to load each skill.
 
 ## Contributing
+
+CI (`.github/workflows/ci.yml`) runs all pre-commit hooks and the anon
+proxy tests on every push and pull request.
 
 Run `make test` for setup regression tests. They use temporary projects, an
 isolated home directory and a stub for pre-commit installation; they do not
