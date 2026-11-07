@@ -41,6 +41,11 @@ See references/interaction.md for the full rules.
 No emdashes, no emojis, no dramatics, facts over editorial.
 See references/writing-style.md for the full rules.
 
+## Linting
+
+Tools decide formatting, not people. Linter and formatter per language.
+See references/linting.md for detail.
+
 ## Clean Code
 
 Write code that is simple, readable and maintainable.

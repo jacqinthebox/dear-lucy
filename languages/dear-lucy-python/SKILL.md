@@ -35,7 +35,7 @@ Ruff handles formatting. PEP 8 is the baseline.
 # pyproject.toml
 [tool.ruff]
 line-length = 88
-target-version = "py311"
+target-version = "<py3XX>"   # the project's minimum Python version
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "C4", "UP"]
@@ -55,7 +55,7 @@ skips = []
 ```toml
 # pyproject.toml
 [tool.mypy]
-python_version = "3.11"
+python_version = "<3.XX>"   # same minimum as ruff target-version
 warn_return_any = true
 warn_unused_ignores = true
 ```
@@ -139,8 +139,8 @@ pip install -r requirements-dev.txt
 
 Pin versions in requirements.txt:
 ```
-requests==2.31.0
-pydantic==2.5.0
+requests==<latest>   # look up the current release, ground rule 2
+pydantic==<latest>
 ```
 
 ### uv (recommended)
