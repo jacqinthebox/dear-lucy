@@ -57,8 +57,9 @@ Decision JSON for PreToolUse:
 
 `permissionDecision` accepts `allow`, `deny`, `ask` and `defer`.
 Lucy uses `deny` where rule 6 wants a hard stop: terraform apply and
-destroy, pushes touching main or master, commits with staged secrets.
-Other pushes get `ask`, so the human approves them in the prompt.
+destroy, commits with staged secrets. Pushes get `ask`, so the human
+approves them in the prompt. Pushes touching main or master always ask,
+also in god mode.
 
 ---
 
@@ -70,7 +71,7 @@ tested, not snippets to retype.
 | Script                            | Enforces                                      |
 |-----------------------------------|-----------------------------------------------|
 | `hooks/block-terraform-apply.sh`  | Ground rule 6. Denies terraform/tofu apply and destroy. |
-| `hooks/block-push-to-main.sh`     | Ground rule 6. Denies git push touching main or master; asks for every other push unless the user typed `/dear-lucy-god-mode`. |
+| `hooks/block-push-to-main.sh`     | Ground rule 6. Asks for git push touching main or master, also in god mode; asks for every other push unless the user typed `/dear-lucy-god-mode`. |
 | `hooks/scan-staged-secrets.sh`    | Ground rule 9. Denies git commit when gitleaks finds staged secrets. |
 
 All three require `jq`. The secrets scan requires `gitleaks`, and denies
@@ -120,10 +121,11 @@ Hooks in the same matcher block run in order. Any one of them can deny.
 
 ### Behaviour worth knowing before you install
 
-`block-push-to-main.sh` denies every push while HEAD is main or master,
-including a push that names another branch. That is deliberate. Rule 6
-wants the human to approve pushes from main; a false positive costs one
-approval, a false negative costs a force push to production.
+`block-push-to-main.sh` asks for every push while HEAD is main or master,
+including a push that names another branch, and god mode does not skip
+it. That is deliberate. Rule 6 wants the human to approve pushes from
+main; a false positive costs one approval, a false negative costs a
+force push to production.
 
 The branch is read from the pushed repository: the session directory,
 moved by any `git -C <dir>` in the command. This matters in a multi-repo

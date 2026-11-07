@@ -2,11 +2,11 @@
 # hooks/block-push-to-main.sh
 # PreToolUse(Bash) hook. Guards every git push. Enforces ground rule 6,
 # human in the loop:
-# - main or master involved: deny, unconditionally.
+# - main or master involved: ask the user, unconditionally, also in god mode.
 # - god mode invoked by the user in this session: allow, but only when the
 #   pushed repository and its branch are known.
 # - anything else: ask the user.
-# Conservative by design: while HEAD is main or master, every push is denied,
+# Conservative by design: while HEAD is main or master, every push asks,
 # including pushes that name another branch.
 set -uo pipefail
 
@@ -62,7 +62,7 @@ $repo_known && branch=$(git -C "$repo" symbolic-ref --short HEAD 2>/dev/null || 
 # Boundary characters exclude / and - so feature/maintenance does not match main.
 if [[ "$command" =~ (^|[^[:alnum:]_/-])(main|master)([^[:alnum:]_/-]|$) ]] \
   || [ "$branch" = "main" ] || [ "$branch" = "master" ]; then
-  decide deny "Blocked by lucy: pushing main or master needs explicit human approval (ground rule 6). Report the state and wait."
+  decide ask "Lucy: this push touches main or master. Approve only if you asked for it."
 fi
 
 # God mode counts only when the user typed the slash command. The model can

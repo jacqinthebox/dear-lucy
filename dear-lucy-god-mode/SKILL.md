@@ -6,7 +6,8 @@ description: >-
   no pause per step, commit and push of feature branches without
   asking. The human reviews twice: the architecture package and the
   merge request. Claude Code only. Does not and cannot bypass
-  hook-enforced denials (push to main, terraform apply, secrets).
+  hook-enforced checks (push to main asks, terraform apply and
+  secrets deny).
 ---
 
 # God mode
@@ -70,11 +71,11 @@ Hooks enforce independently of any skill or instruction. They are
 not advice, they intercept the tool call itself. Yolo god does not
 touch them and cannot talk them down:
 
-- `block-push-to-main.sh` denies every `git push` while on
-  `main`/`master`, unconditionally. Every other push asks the user,
-  unless the user typed `/dear-lucy-god-mode` in this session. Loading
-  this skill yourself does not count, and neither does the phrase
-  "god mode": only the typed slash command unlocks pushing. It also
+- `block-push-to-main.sh` asks the user for every `git push` that
+  touches `main`/`master`, unconditionally, god mode included.
+  Every other push asks the user, unless the user typed
+  `/dear-lucy-god-mode` in this session. Loading this skill yourself
+  does not count, and neither does the phrase "god mode": only the typed slash command unlocks pushing. It also
   asks when it cannot tell which repository is pushed, for example
   after a `cd`; push with `git -C <repo>` or from inside the repository.
 - `block-terraform-apply.sh` denies every `terraform`/`tofu` apply

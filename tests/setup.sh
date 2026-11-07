@@ -368,15 +368,15 @@ test_push_hook() {
     printf '%s\n' '{"type":"user","message":{"content":"<command-name>/dear-lucy-god-mode</command-name>"}}' > "$god"
     : > "$none"
     # Session cwd is a workspace folder, not a repository.
-    assert_push deny 'git -C on-main push' "$ws" "$god"
-    assert_push deny "git -C $ws/on-main push" / "$god"
+    assert_push ask 'git -C on-main push' "$ws" "$god"
+    assert_push ask "git -C $ws/on-main push" / "$god"
     assert_push ask 'git -C on-feature push' "$ws" "$none"
     assert_push allow 'git -C on-feature push' "$ws" "$god"
     assert_push ask 'cd on-feature && git push' "$ws" "$god"
     assert_push ask 'git push' "$ws" "$god"
     # Session cwd is the repository.
-    assert_push deny 'git push' "$ws/on-main" "$god"
-    assert_push deny 'git push origin main' "$ws/on-feature" "$god"
+    assert_push ask 'git push' "$ws/on-main" "$god"
+    assert_push ask 'git push origin main' "$ws/on-feature" "$god"
     assert_push allow 'git push' "$ws/on-feature" "$god"
 }
 
