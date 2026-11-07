@@ -3,7 +3,8 @@ name: dear-lucy-kubernetes
 description: >-
   Kubernetes manifest standards and patterns. Load when writing,
   reviewing or modifying any Kubernetes manifests, Kustomize
-  overlays, or Helm values.
+  overlays, or Helm values. Also load when running kubectl or oc,
+  or investigating or debugging a cluster.
 ---
 
 # kubernetes

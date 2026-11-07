@@ -310,10 +310,10 @@ TypeScript/JavaScript, PHP, and Bash). It owns dispatch, not standards - it
 identifies the language, loads the matching dear-lucy-<language> skill plus
 dear-lucy-core-principles (and dear-lucy-core-governance for cloud resources),
 and codes to it. DRY: it adds no new standard. Bicep got a new language skill
-(dear-lucy-bicep) so the coder can cite a standard; Bash has no skill yet, so
-the agent follows core principles + ShellCheck and flags the gap. It writes
-code; dear-lucy-terraform-build scaffolds Terraform from an AVM specifically,
-and dear-lucy-qa audits existing code.
+(dear-lucy-bicep) so the coder can cite a standard; Bash got its own skill
+(dear-lucy-bash) in 2026-11. It writes code; dear-lucy-terraform-build
+scaffolds Terraform from an AVM specifically, and dear-lucy-qa audits
+existing code.
 
 Naming convention: all custom agents carry the -agent suffix
 (dear-lucy-qa-agent, dear-lucy-architecture-agent, dear-lucy-onboarding-agent,
@@ -1424,11 +1424,32 @@ https://azure.github.io/PSRule.Rules.Azure/
 Added 2026 so the dear-lucy-coder-agent can cite a Bicep standard. Bicep and
 Terraform share dear-lucy-core-governance for naming and CIA tags.
 
+### Bash
+
+ShellCheck - shell static analysis
+https://www.shellcheck.net/
+
+BashPitfalls - common mistakes
+https://mywiki.wooledge.org/BashPitfalls
+
+GNU Bash manual - set builtin
+https://www.gnu.org/software/bash/manual/html_node/The-Set-Builtin.html
+
+OWASP OS Command Injection Defense Cheat Sheet
+https://cheatsheetseries.owasp.org/cheatsheets/OS_Command_Injection_Defense_Cheat_Sheet.html
+
+Azure CLI query and tsv output
+https://learn.microsoft.com/en-us/cli/azure/use-azure-cli-successfully-query
+
+Azure CLI sign-in with managed identity
+https://learn.microsoft.com/en-us/cli/azure/authenticate-azure-cli-managed-identity
+
+Added 2026-11 so the dear-lucy-coder-agent can cite a Bash standard.
+
 ### Planned languages
 
 | Language | Focus | Key sources |
 |----------|-------|-------------|
-| bash | ShellCheck, safe scripting | https://www.shellcheck.net, https://mywiki.wooledge.org/BashPitfalls |
 | github-actions | Secrets, OIDC, reusable workflows | https://docs.github.com/en/actions/security-guides |
 | azure-pipelines | Templates, environments, service connections | https://learn.microsoft.com/en-us/azure/devops/pipelines |
 | go | Error handling, modules, golangci-lint | https://go.dev/doc/effective_go, https://golangci-lint.run |

@@ -291,6 +291,7 @@ Install and wiring: `hooks/claude-hooks.md`. They need `jq` on PATH.
 | dear-lucy-python          | Python security and style        |
 | dear-lucy-typescript      | TypeScript, React, Node.js and Backstage patterns |
 | dear-lucy-php             | PHP security and style           |
+| dear-lucy-bash            | Bash security and style          |
 | dear-lucy-teaching        | Teaching mode, opt-in            |
 | dear-lucy-yolo            | Autonomous batch mode, opt-in    |
 | dear-lucy-god-mode         | Skips commit/push/apply approval, opt-in |

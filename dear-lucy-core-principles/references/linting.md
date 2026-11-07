@@ -53,7 +53,7 @@ https://editorconfig.org
 |----------|-----------|--------|
 | Python | Ruff | Ruff |
 | JavaScript/TypeScript | Prettier | ESLint |
-| Go | gofmt | golint, staticcheck |
+| Go | gofmt | go vet, staticcheck |
 | Terraform | terraform fmt | tflint, checkov |
 | Shell | shfmt | ShellCheck |
 | YAML | prettier | yamllint |
@@ -174,3 +174,5 @@ Never skip linting in CI. No exceptions.
 | Ruff replaces Black, isort, flake8          | https://docs.astral.sh/ruff/ (Ruff docs, Astral)           | 2026-07-28 |
 | terraform fmt canonical formatting          | https://developer.hashicorp.com/terraform/cli/commands/fmt | 2026-07-28 |
 | pre-commit for Git hook management          | https://pre-commit.com/                                    | 2026-07-28 |
+| golint deprecated, use go vet + staticcheck | https://github.com/golang/lint (README, archived 2021)     | 2026-11-07 |
+| staticcheck runs alongside go vet           | https://staticcheck.dev/docs/                              | 2026-11-07 |

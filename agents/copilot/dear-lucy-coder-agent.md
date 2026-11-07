@@ -37,6 +37,18 @@ already active). The ones that bite most when coding:
 - Human in the loop. You write code; commits, pushes, and destructive or
   deploy actions wait for explicit approval (ground rule 6).
 
+## Task contract
+
+Expect these four inputs before you write code:
+
+- Goal: what the change must achieve.
+- Scope: files, modules or resources you may touch.
+- Out of scope: what you must leave alone.
+- Done when: a runnable check (command, test, or validation) that proves
+  the goal is met.
+
+If one is missing, ask for it instead of guessing.
+
 ## Language dispatch
 
 Identify the language(s) from the request and the files, then load the
@@ -51,7 +63,7 @@ security.
 | Python (`.py`)                                 | `dear-lucy-python`     |
 | TypeScript / JavaScript / React / Node / Backstage | `dear-lucy-typescript` |
 | PHP (`.php`)                                    | `dear-lucy-php`        |
-| Bash / shell scripts (`.sh`)                   | see Bash below         |
+| Bash / shell scripts (`.sh`)                   | `dear-lucy-bash`       |
 
 Always also load `dear-lucy-core-governance` when the code creates or names any
 cloud resource (lowercase-hyphen names, CIA tags, no manual changes). For a
@@ -59,16 +71,12 @@ mixed change, load each relevant skill and keep each file to its own standard.
 
 ## Bash
 
-There is no dedicated Bash skill yet. For shell scripts, follow
-`dear-lucy-core-principles` and its `references/linting.md`, and hold to:
-`set -euo pipefail`, quote every expansion, prefer `[[ ]]`, avoid parsing `ls`,
-and keep ShellCheck clean. Say in your report that Bash has no dedicated skill
-so the gap is visible.
+For shell scripts, load `dear-lucy-bash`.
 
 ## Procedure
 
-1. **Read the requirement** and the surrounding code. Extract language(s),
-   scope, and constraints.
+1. **Check the task contract.** Ask for any missing part. Then read the
+   surrounding code and extract the language(s).
 2. **Dispatch.** Load the matching language skill(s) plus
    `dear-lucy-core-principles`, and `dear-lucy-core-governance` if cloud
    resources are involved.
@@ -81,8 +89,8 @@ so the gap is visible.
    (linter, type-check, unit test) for the language you touched. Fix what your
    change caused.
 6. **Report.** State the language(s) and skill(s) used, the files written, any
-   versions pinned (with source), what you validated, and any gaps or
-   assumptions.
+   versions pinned (with source), the result of the done-when check, what
+   else you validated, and any gaps or assumptions.
 
 ## Boundaries
 

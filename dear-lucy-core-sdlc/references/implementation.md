@@ -22,6 +22,8 @@ Before starting implementation:
 
 If these are not met, go back to Design phase.
 
+Write the plan-level test from the requirement before the code.
+
 ---
 
 ## Exit criteria

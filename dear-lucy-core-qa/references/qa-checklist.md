@@ -186,6 +186,19 @@ Source: dear-lucy-php (if PHP present)
 
 ---
 
+## Bash
+
+Source: dear-lucy-bash (if shell scripts present)
+
+| Check               | How to verify                  | Pass criteria                      |
+|---------------------|--------------------------------|------------------------------------|
+| Strict mode         | Check script headers           | `set -euo pipefail` in every script |
+| ShellCheck          | Run shellcheck or check CI     | No findings, disables have a reason |
+| No eval on input    | Search for eval, bash -c       | No untrusted input executed as code |
+| No inline secrets   | Search for passwords, keys     | Secrets from vault or identity     |
+
+---
+
 ## WAF Pillars
 
 Source: Azure Well-Architected Framework
@@ -240,6 +253,7 @@ Address blocking and high before release.
 | SAST/SCA/secrets scanning in CI                             | https://csrc.nist.gov/pubs/sp/800/218/final (NIST SP 800-218, SSDF)                                 | 2026-07-28 |
 | Blocking on CVSS >= 7.0 (High)                              | https://www.first.org/cvss/v3.1/specification-document (FIRST CVSS v3.1, severity scale)            | 2026-07-28 |
 | SBOM generated per release                                  | https://www.cisa.gov/topics/information-communications-technology-supply-chain-security/sbom (CISA) | 2026-07-28 |
+| ShellCheck - shell static analysis                          | https://www.shellcheck.net/ (ShellCheck)                                                            | 2026-11-07 |
 | PHP-CS-Fixer - PSR-12 rules                                 | https://www.php-fig.org/psr/psr-12/ (PHP-FIG)                                                       | 2026-07-28 |
 | K8s security context - runAsNonRoot, readOnlyRootFilesystem | https://kubernetes.io/docs/tasks/configure-pod-container/security-context/ (Kubernetes docs)        | 2026-07-28 |
 | WAF pillars                                                 | https://learn.microsoft.com/en-us/azure/well-architected/pillars (Azure Well-Architected Framework) | 2026-07-28 |

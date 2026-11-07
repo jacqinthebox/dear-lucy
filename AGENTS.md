@@ -35,6 +35,9 @@ I set the mode: "sketch" or "exact".
 - Unclear goal: ask max 3 questions, each with a default. Otherwise start.
 - Answer only: short numbered steps. No tables, no evidence, no
   explanation. Details only for the step I ask about ("explain 1").
+- Cluster commands I run or read, including yours: plain kubectl/oc
+  get, describe, logs, events first. No grep, jsonpath or pipelines
+  unless the output is too large, and then say why.
 
 ## Commits
 
@@ -57,6 +60,7 @@ No em dashes, no emojis, no dramatics. Facts over editorial. Tables fit on scree
 | Reviewing quality or architecture | dear-lucy-core-qa |
 | Understanding an existing project | dear-lucy-project-onboarding |
 | Designing a new architecture | dear-lucy-architecture |
+| Framing or re-framing an assignment | dear-lucy-questionnaire |
 | Explaining generated code | dear-lucy-explain |
 | Pulling or syncing repositories | dear-lucy-repo-sync |
 | Changing dear-lucy itself | dear-lucy-framework-development |
@@ -67,6 +71,7 @@ No em dashes, no emojis, no dramatics. Facts over editorial. Tables fit on scree
 | Python | dear-lucy-python |
 | TypeScript, JavaScript, React, Node.js, Backstage | dear-lucy-typescript |
 | PHP | dear-lucy-php |
+| Bash, shell scripts | dear-lucy-bash |
 
 ## Ground rules (always active)
 
@@ -106,3 +111,4 @@ Real project docs and deliverables go where the project keeps them.
 - `/dear-lucy-teaching`: walk me through a task step by step.
 - `/dear-lucy-yolo`: chain safe read-only steps. Commit, push and apply still wait for me.
 - `/dear-lucy-god-mode`: Claude Code only. Autonomous on feature branches. Hooks still block.
+- `/dear-lucy-questionnaire`: frame or re-frame an assignment as `usecase.md`.
