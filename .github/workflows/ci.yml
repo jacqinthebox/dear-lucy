@@ -14,17 +14,3 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # Runs every hook, including make test and make check-sync.
       - run: pipx run pre-commit run --all-files --show-diff-on-failure
-
-  anon:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: anon
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: |
-          python3 -m venv .venv
-          . .venv/bin/activate
-          pip install -r requirements.txt -r requirements-dev.txt
-          python -m spacy download en_core_web_sm
-          python -m pytest -q

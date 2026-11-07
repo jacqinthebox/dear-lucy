@@ -35,9 +35,7 @@ class Anonymizer:
                 "models": [{"lang_code": self.language, "model_name": model}],
             }
         ).create_engine()
-        self.analyzer = AnalyzerEngine(
-            nlp_engine=nlp, supported_languages=[self.language]
-        )
+        self.analyzer = AnalyzerEngine(nlp_engine=nlp, supported_languages=[self.language])
 
         # Azure subscription and tenant IDs, and other GUIDs.
         self.analyzer.registry.add_recognizer(
@@ -96,9 +94,7 @@ class Anonymizer:
             r.entity_type: OperatorConfig("custom", {"lambda": make(r.entity_type)})
             for r in results
         }
-        out = self.engine.anonymize(
-            text=text, analyzer_results=results, operators=operators
-        )
+        out = self.engine.anonymize(text=text, analyzer_results=results, operators=operators)
         return out.text, list(rows.values())
 
     def deanonymize(self, text: str) -> tuple[str, list[str]]:

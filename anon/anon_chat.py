@@ -8,8 +8,9 @@ Only anonymized text is ever sent, including the chat history.
 import os
 
 import gradio as gr
-from anonymizer import Anonymizer
 from openai import OpenAI, OpenAIError
+
+from anonymizer import Anonymizer
 
 MODEL = os.getenv("LLM_MODEL", "gpt-4o-mini")
 
@@ -51,15 +52,11 @@ def discard(original):
 with gr.Blocks(title="Anonymized chat") as demo:
     gr.Markdown(f"### Anonymized chat\nModel: `{MODEL}`")
     chatbot = gr.Chatbot(height=500, label="Chat (as sent, anonymized)")
-    prompt_box = gr.Textbox(
-        placeholder="Type a message and press Enter", show_label=False
-    )
+    prompt_box = gr.Textbox(placeholder="Type a message and press Enter", show_label=False)
     original_state = gr.State("")
 
     with gr.Group(visible=False) as review_panel:
-        anon_box = gr.Textbox(
-            label="Anonymized prompt (this is what will be sent)", lines=4
-        )
+        anon_box = gr.Textbox(label="Anonymized prompt (this is what will be sent)", lines=4)
         table = gr.Dataframe(
             headers=["Placeholder", "Type", "Original"],
             label="Replacements",
@@ -74,12 +71,8 @@ with gr.Blocks(title="Anonymized chat") as demo:
         [prompt_box, chatbot],
         [prompt_box, anon_box, table, review_panel, original_state],
     )
-    approve_btn.click(
-        approve, [anon_box, chatbot], [chatbot, anon_box, table, review_panel]
-    )
-    discard_btn.click(
-        discard, [original_state], [prompt_box, anon_box, table, review_panel]
-    )
+    approve_btn.click(approve, [anon_box, chatbot], [chatbot, anon_box, table, review_panel])
+    discard_btn.click(discard, [original_state], [prompt_box, anon_box, table, review_panel])
 
 
 if __name__ == "__main__":

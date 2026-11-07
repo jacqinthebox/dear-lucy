@@ -16,14 +16,6 @@ repos:
     hooks:
       - id: shellcheck
 
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.4
-    hooks:
-      - id: ruff-check
-        files: ^anon/
-      - id: ruff-format
-        files: ^anon/
-
   - repo: local
     hooks:
       - id: setup-tests

@@ -25,9 +25,10 @@ import uuid
 from typing import Any
 
 import httpx
-from anonymizer import Anonymizer
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
+
+from anonymizer import Anonymizer
 
 UPSTREAM = os.getenv("UPSTREAM_BASE_URL", "https://api.moonshot.ai/v1").rstrip("/")
 UPSTREAM_KEY = os.getenv("UPSTREAM_API_KEY", "")
@@ -74,12 +75,7 @@ async def wait_for_approval(texts: list[str], rows: list[list[str]]) -> bool:
     shown = {r[0]: r for r in rows if any(r[0] in t for t in new)}
     req_id = uuid.uuid4().hex[:8]
     event = asyncio.Event()
-    pending[req_id] = {
-        "texts": new,
-        "rows": list(shown.values()),
-        "event": event,
-        "ok": False,
-    }
+    pending[req_id] = {"texts": new, "rows": list(shown.values()), "event": event, "ok": False}
     log.warning("Request %s waits for approval at /approve", req_id)
     try:
         await asyncio.wait_for(event.wait(), APPROVAL_TIMEOUT)
@@ -101,9 +97,7 @@ def to_sse(completion: dict) -> bytes:
         for i, tc in enumerate(msg.get("tool_calls") or []):
             tc["index"] = i
         delta = {k: v for k, v in msg.items() if v is not None}
-        chunks.append(
-            {**base, "choices": [{"index": choice.get("index", 0), "delta": delta}]}
-        )
+        chunks.append({**base, "choices": [{"index": choice.get("index", 0), "delta": delta}]})
         chunks.append(
             {
                 **base,
@@ -182,8 +176,7 @@ async def approve_page():
         )
         parts.append(
             f"<h3>Request {req_id}</h3>"
-            "<p>Text that will be sent:</p>"
-            f"{texts}"
+            f"<p>Text that will be sent:</p>{texts}"
             "<table border=1 cellpadding=4><tr><th>Placeholder</th><th>Type</th>"
             f"<th>Original</th></tr>{rows}</table>"
             f"<form method=post action=/approve/{req_id}/yes style=display:inline>"
@@ -192,6 +185,7 @@ async def approve_page():
             "<button>Reject</button></form>"
         )
     content = "".join(parts) or "<p>Nothing waiting.</p>"
+    # Refresh only while idle, so it does not reset scrolling through long text.
     refresh = "" if parts else "<meta http-equiv=refresh content=2>"
     return (
         f"<html><head>{refresh}<title>Approve</title></head>"

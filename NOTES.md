@@ -752,8 +752,8 @@ outgoing text on the approval page. Approving only detected values would let
 anything Presidio misses leave unseen. Text approved once passes silently,
 because the client resends the full history every call.
 
-Tests run in CI and with `make test-anon`, not in `make test`: Presidio and
-spaCy are too large for the setup regression suite.
+Kept as an MVP: tests run by hand (anon/README.md), not in CI or
+`make test`.
 
 https://microsoft.github.io/presidio/
 

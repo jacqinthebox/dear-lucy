@@ -305,8 +305,8 @@ See `AGENTS.md` for when to load each skill.
 
 ## Contributing
 
-CI (`.github/workflows/ci.yml`) runs all pre-commit hooks and the anon
-proxy tests on every push and pull request.
+CI (`.github/workflows/ci.yml`) runs all pre-commit hooks on every push
+and pull request.
 
 Run `make test` for setup regression tests. They use temporary projects, an
 isolated home directory and a stub for pre-commit installation; they do not
