@@ -56,9 +56,10 @@ Decision JSON for PreToolUse:
 ```
 
 `permissionDecision` accepts `allow`, `deny`, `ask` and `defer`.
-Lucy uses `deny` where rule 6 wants a hard stop: terraform apply and
-destroy, commits with staged secrets. Pushes get `ask`, so the human
-approves them in the prompt. Pushes touching main or master always ask,
+Lucy uses `deny` where rule 6 wants a hard stop: terraform destroy,
+commits with staged secrets. Terraform apply and pushes get `ask`, so
+the human approves them in the prompt. Terraform apply always asks,
+also in god mode. Pushes touching main or master always ask,
 also in god mode.
 
 ---
@@ -70,7 +71,7 @@ tested, not snippets to retype.
 
 | Script                            | Enforces                                      |
 |-----------------------------------|-----------------------------------------------|
-| `hooks/block-terraform-apply.sh`  | Ground rule 6. Denies terraform/tofu apply and destroy. |
+| `hooks/block-terraform-apply.sh`  | Ground rule 6. Asks for terraform/tofu apply, also in god mode; denies destroy. Global flags such as `-chdir` are matched. |
 | `hooks/block-push-to-main.sh`     | Ground rule 6. Asks for git push touching main or master, also in god mode; asks for every other push unless the user typed `/dear-lucy-god-mode`. |
 | `hooks/scan-staged-secrets.sh`    | Ground rule 9. Denies git commit when gitleaks finds staged secrets. |
 
@@ -167,7 +168,7 @@ jq -nc '{hook_event_name:"PreToolUse", tool_name:"Bash", cwd:".",
   | ~/.claude/hooks/block-terraform-apply.sh
 ```
 
-Expect the deny JSON. Empty output means the hook made no decision and
+Expect the ask JSON. Empty output means the hook made no decision and
 the command would have run.
 
 ---

@@ -219,7 +219,7 @@ Note: pi's YAML parser is stricter than Claude Code's. A single-line
 
 ### What does not port
 
-Enforcement is Claude Code only: hooks (`hooks/claude-hooks.md`) block
+Enforcement is Claude Code only: hooks (`hooks/claude-hooks.md`) gate
 terraform apply, git push and friends at the tool level. Other agents
 get the rules as instructions, not as guardrails. The Makefile and
 pre-commit gates are agent-agnostic and work everywhere.
@@ -268,7 +268,7 @@ For the blocking gates, `hooks/` ships three tested scripts:
 
 | Script                           | Denies                                        |
 |----------------------------------|-----------------------------------------------|
-| `block-terraform-apply.sh`       | terraform/tofu apply and destroy              |
+| `block-terraform-apply.sh`       | terraform/tofu destroy; asks for apply        |
 | `block-push-to-main.sh`          | git push touching main or master; asks for any other push outside god mode |
 | `scan-staged-secrets.sh`         | git commit with staged secrets, via gitleaks  |
 

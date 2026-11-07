@@ -380,10 +380,34 @@ test_push_hook() {
     assert_push allow 'git push' "$ws/on-feature" "$god"
 }
 
+tf_decision() {
+    jq -nc --arg c "$1" '{tool_input: {command: $c}, cwd: "."}' |
+        bash "$ROOT/hooks/block-terraform-apply.sh" |
+        jq -r '.hookSpecificOutput.permissionDecision'
+}
+
+assert_tf() {
+    local got
+    got="$(tf_decision "$2")"
+    [ "$got" = "$1" ] || fail "terraform hook: '$2' gave '${got:-none}', expected '$1'"
+}
+
+test_terraform_hook() {
+    assert_tf ask 'terraform apply'
+    assert_tf ask 'terraform apply -auto-approve'
+    assert_tf ask 'terraform -chdir=infra apply'
+    assert_tf ask 'terraform  apply'
+    assert_tf ask 'cd infra && tofu apply tfplan'
+    assert_tf deny 'terraform destroy'
+    assert_tf deny 'tofu -chdir=x destroy'
+    assert_tf '' 'terraform plan -out tfplan'
+    assert_tf '' 'terraform-docs markdown .'
+}
+
 for test_case in test_workspace test_repository test_tracked_instructions_untouched test_subdirectory_and_git_file \
     test_invalid_input test_failures test_sourced_execution test_installation \
     test_agent_link_migration test_agent_profiles test_ground_rule_summaries \
-    test_installation_conflicts test_push_hook; do
+    test_installation_conflicts test_push_hook test_terraform_hook; do
     "$test_case"
     printf 'PASS: %s\n' "$test_case"
 done

@@ -6,8 +6,8 @@ description: >-
   no pause per step, commit and push of feature branches without
   asking. The human reviews twice: the architecture package and the
   merge request. Claude Code only. Does not and cannot bypass
-  hook-enforced checks (push to main asks, terraform apply and
-  secrets deny).
+  hook-enforced checks (push to main and terraform apply ask,
+  terraform destroy and secrets deny).
 ---
 
 # God mode
@@ -78,8 +78,8 @@ touch them and cannot talk them down:
   does not count, and neither does the phrase "god mode": only the typed slash command unlocks pushing. It also
   asks when it cannot tell which repository is pushed, for example
   after a `cd`; push with `git -C <repo>` or from inside the repository.
-- `block-terraform-apply.sh` denies every `terraform`/`tofu` apply
-  and destroy, unconditionally.
+- `block-terraform-apply.sh` asks the user for every `terraform`/`tofu`
+  apply and denies every destroy, unconditionally, god mode included.
 - `scan-staged-secrets.sh` still scans before commit.
 
 If a hook denies, stop and report the denial to the user. Do not
