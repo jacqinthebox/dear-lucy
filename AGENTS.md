@@ -62,6 +62,7 @@ No em dashes, no emojis, no dramatics. Facts over editorial. Tables fit on scree
 | Designing a new architecture | dear-lucy-architecture |
 | Framing or re-framing an assignment | dear-lucy-questionnaire |
 | Explaining generated code | dear-lucy-explain |
+| Slides, deck, presentation, speaker notes | dear-lucy-presentation |
 | Pulling or syncing repositories | dear-lucy-repo-sync |
 | Changing dear-lucy itself | dear-lucy-framework-development |
 | Terraform | dear-lucy-terraform |

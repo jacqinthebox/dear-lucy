@@ -88,11 +88,20 @@ test_tracked_instructions_untouched() {
     local project="$TEST_DIR/tracked"
     git init --quiet "$project"
     printf '# Team instructions\n' > "$project/AGENTS.md"
-    git -C "$project" add AGENTS.md
+    mkdir -p "$project/.claude"
+    printf '{}\n' > "$project/.claude/settings.json"
+    git -C "$project" add AGENTS.md .claude/settings.json
     git -C "$project" -c user.name=t -c user.email=t@t commit --quiet -m init
     run_init "$project" <<< '1'
     git -C "$project" diff --quiet -- AGENTS.md || fail "Tracked AGENTS.md was changed"
     grep -Fq 'AGENTS.md is tracked, left unchanged' "$TEST_DIR/output"
+    # Without a terminal, tracked AI files are reported, not untracked.
+    grep -Fqx '  .claude/settings.json' "$TEST_DIR/output"
+    git -C "$project" ls-files --error-unmatch -- AGENTS.md .claude/settings.json >/dev/null ||
+        fail "Tracked AI files were untracked without a terminal"
+    if grep -Fq 'Untrack' "$TEST_DIR/output"; then
+        fail "Asked to untrack without a terminal"
+    fi
     grep -Fqx "@$ROOT/AGENTS.md" "$project/CLAUDE.md"
     test -z "$(git -C "$project" status --porcelain -- AGENTS.md CLAUDE.md .gitignore)" ||
         fail "Lucy files show up in git status"
@@ -346,6 +355,36 @@ test_installation_conflicts() {
     fi
 }
 
+test_uninstall() {
+    local link created_opencode="$TEST_DIR/uninstall-opencode"
+    export HOME="$TEST_DIR/uninstall-home"
+    unset CODEX_HOME COPILOT_HOME
+    mkdir -p "$HOME/.config/opencode" "$HOME/.agents/skills/dear-lucy-core-principles" "$HOME/.claude/skills"
+    printf 'personal opencode\n' > "$HOME/.config/opencode/AGENTS.md"
+    cp "$HOME/.config/opencode/AGENTS.md" "$TEST_DIR/original.opencode"
+    printf 'personal skill\n' > "$HOME/.agents/skills/dear-lucy-core-principles/SKILL.md"
+    ln -s "$TEST_DIR/elsewhere" "$HOME/.claude/skills/dear-lucy-personal"
+    bash "$ROOT/install.sh" > "$TEST_DIR/output" 2>&1
+    bash "$ROOT/install.sh" --uninstall > "$TEST_DIR/output" 2>&1
+    grep -Fq "Removed $HOME/.claude/skills/dear-lucy-core-principles" "$TEST_DIR/output"
+    while IFS= read -r link; do
+        case "$(readlink "$link")" in
+            "$ROOT"/*) fail "Lucy link left after uninstall: $link" ;;
+        esac
+    done < <(find "$HOME" -type l)
+    cmp "$HOME/.config/opencode/AGENTS.md" "$TEST_DIR/original.opencode"
+    grep -Fqx 'personal skill' "$HOME/.agents/skills/dear-lucy-core-principles/SKILL.md"
+    test "$(readlink "$HOME/.claude/skills/dear-lucy-personal")" = "$TEST_DIR/elsewhere"
+    grep -Fq 'settings.json' "$TEST_DIR/output"
+    # A block file that install.sh created is removed with the block.
+    OPENCODE_CONFIG_DIR="$created_opencode" bash "$ROOT/install.sh" > "$TEST_DIR/output" 2>&1
+    OPENCODE_CONFIG_DIR="$created_opencode" bash "$ROOT/install.sh" --uninstall > "$TEST_DIR/output" 2>&1
+    test ! -e "$created_opencode/AGENTS.md"
+    if bash "$ROOT/install.sh" --bogus > "$TEST_DIR/output" 2>&1; then
+        fail "Accepted an unknown option"
+    fi
+}
+
 # Feed the push hook a fake PreToolUse event and print its decision.
 push_decision() {
     jq -nc --arg c "$1" --arg d "$2" --arg t "$3" \
@@ -407,7 +446,7 @@ test_terraform_hook() {
 for test_case in test_workspace test_repository test_tracked_instructions_untouched test_subdirectory_and_git_file \
     test_invalid_input test_failures test_sourced_execution test_installation \
     test_agent_link_migration test_agent_profiles test_ground_rule_summaries \
-    test_installation_conflicts test_push_hook test_terraform_hook; do
+    test_installation_conflicts test_uninstall test_push_hook test_terraform_hook; do
     "$test_case"
     printf 'PASS: %s\n' "$test_case"
 done

@@ -19,8 +19,8 @@ main() (
 local RED GREEN YELLOW NC
 local SKIP_PRECOMMIT LUCY_REF choice_input c script_dir repo_root instructions config work_tree
 local has_terraform has_python has_js has_kubernetes has_php
-local checkov_frameworks pattern tracked_ai_files exclude_file
-local -a choices AI_GITIGNORE_PATTERNS LOCAL_GITIGNORE_PATTERNS
+local checkov_frameworks pattern tracked_ai_files exclude_file untrack
+local -a choices AI_GITIGNORE_PATTERNS LOCAL_GITIGNORE_PATTERNS tracked_list
 
 # Colors
 RED='\033[0;31m'
@@ -159,7 +159,15 @@ if [ "$SKIP_PRECOMMIT" = false ]; then
         echo -e "${YELLOW}The following AI files are already tracked and are not affected by the exclude:${NC}"
         while IFS= read -r pattern; do
             echo "  $pattern"
+            tracked_list+=("$pattern")
         done <<< "$tracked_ai_files"
+        # Only ask a person at a terminal; scripted runs keep report-only.
+        if [ -t 0 ] &&
+            read -r -p "Untrack them with git rm --cached? Files stay on disk. [y/N]: " untrack &&
+            [[ "$untrack" =~ ^[Yy]$ ]]; then
+            git rm --cached --quiet -- "${tracked_list[@]}" || return 1
+            echo -e "${YELLOW}Untracked. Review with git status, then commit the removal.${NC}"
+        fi
     fi
 fi
 

@@ -1,5 +1,6 @@
 #!/bin/bash
 # Install Dear Lucy skills and global instructions without replacing personal files.
+# --uninstall removes only what this script created.
 
 link_if_missing() {
   local source="$1" destination="$2"
@@ -87,6 +88,64 @@ install_to() {
   echo "Skill setup completed for $skills_dir (existing conflicts left unchanged)"
 }
 
+# Remove a symlink only when it points into this Lucy checkout.
+unlink_if_lucy() {
+  local link="$1"
+  [ -L "$link" ] || return 0
+  case "$(readlink "$link")" in
+    "$SCRIPT_DIR"/*)
+      rm "$link" || return 1
+      printf 'Removed %s\n' "$link"
+      ;;
+  esac
+}
+
+# Remove the marker-delimited block written by inject_block, plus the blank
+# line it appended before it. Delete the file only when inject_block created
+# it (block on line 1) and nothing else remains.
+remove_block() {
+  local file="$1" tmp created=false
+  local begin='<!-- dear-lucy:start -->' end='<!-- dear-lucy:end -->'
+  if [ ! -f "$file" ] || ! grep -qF "$begin" "$file"; then
+    return 0
+  fi
+  if [ "$(head -n 1 "$file")" = "$begin" ]; then
+    created=true
+  fi
+  tmp="$(mktemp)" || return 1
+  awk -v begin="$begin" -v end="$end" '
+    skip { if (index($0, end)) skip = 0; next }
+    index($0, begin) { skip = 1; if (blanks > 0) blanks--; next }
+    $0 == "" { blanks++; next }
+    { while (blanks > 0) { print ""; blanks-- } print }
+    END { while (blanks > 0) { print ""; blanks-- } }
+  ' "$file" > "$tmp" || return 1
+  if [ "$created" = true ] && ! grep -q '[^[:space:]]' "$tmp"; then
+    rm -f "$tmp" "$file" || return 1
+    printf 'Removed %s\n' "$file"
+  else
+    mv "$tmp" "$file" || return 1
+    printf 'Removed Lucy block from %s\n' "$file"
+  fi
+}
+
+# Undo install: Lucy symlinks in the skill, agent and instruction locations,
+# and the opencode block. Uses main's SCRIPT_DIR, TARGETS and profile paths.
+uninstall() {
+  local dir link
+  for dir in "${TARGETS[@]}" "$HOME/.claude/agents" "$copilot_home/agents" "$opencode_config/agents"; do
+    for link in "$dir"/dear-lucy-*; do
+      unlink_if_lucy "$link" || return 1
+    done
+  done
+  for link in "$HOME/.pi/agent/AGENTS.md" "$codex_home/AGENTS.md" "$copilot_home/copilot-instructions.md"; do
+    unlink_if_lucy "$link" || return 1
+  done
+  remove_block "$opencode_config/AGENTS.md" || return 1
+  echo "Hook scripts and ~/.claude/settings.json are not managed by install.sh; remove Lucy hooks there by hand if you added them."
+  echo "Uninstall completed. Files and links not pointing to $SCRIPT_DIR were left unchanged."
+}
+
 main() (
 local SCRIPT_DIR copilot_home codex_home opencode_config target lucy_block agents_dir agent name runtime
 local -a TARGETS
@@ -100,6 +159,18 @@ TARGETS=(
   "$HOME/.agents/skills"
   "$opencode_config/skills"
 )
+
+case "${1:-}" in
+  "") ;;
+  --uninstall)
+    uninstall
+    return
+    ;;
+  *)
+    echo "Usage: install.sh [--uninstall]" >&2
+    return 1
+    ;;
+esac
 
 if [ ! -f "$SCRIPT_DIR/AGENTS.md" ]; then
   echo "Error: Lucy's AGENTS.md is missing." >&2

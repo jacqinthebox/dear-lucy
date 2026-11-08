@@ -40,6 +40,10 @@ latter is the default location for disposable agent working documents, not
 required project documentation. Setup also adds JetBrains and macOS patterns.
 Existing entries are preserved; repeated initialization does not add duplicate
 patterns or section headings.
+Already tracked AI files are reported. Only at a terminal does setup offer
+`git rm --cached` (default No), and it never commits; scripted runs stay
+report-only. Non-Git directories get no exclude, because the exclude file lives
+in Git metadata.
 
 | Claim                                   | Source                                  | Checked    |
 |-----------------------------------------|-----------------------------------------|------------|
@@ -54,6 +58,9 @@ shared `~/.agents/skills` location for Pi and Codex. Existing personal files and
 conflicting symlinks are never replaced; warnings identify incomplete integration.
 Codex and Copilot profile directory overrides are respected. Instruction
 overrides are reported, not changed. These are local project design decisions.
+`install.sh --uninstall` removes only `dear-lucy-*` and instruction symlinks
+that point into the checkout, and the opencode marker block. Hooks are
+installed by hand, so uninstall leaves them and `settings.json` alone.
 
 Regression tests use Bash and Git, with a pre-commit stub and isolated home.
 `make test` and the setup pre-commit hook exercise the same tests without new
@@ -1342,6 +1349,56 @@ read it, and a checkpoint halfway catches work that drifted out of scope.
 It overrides the ground rule 6 question limit while active.
 
 Decision: Jacqueline, November 7, 2026
+
+## dear-lucy-presentation
+
+Slide decks for the "explaining to customers" part of the work. One markdown
+file per deck, in Vomit or Marp, PDF first, editable .pptx only on request
+through the anthropic-skills:pptx skill. Rules: one round of at most three
+questions, outline approval before writing, speaker notes with
+verified/inferred labels, dense slides split as "Title (1/3)", and every
+slide rendered and looked at before the deck counts as done.
+
+Why a skill, not an agent: deck writing runs inline and needs the user at
+two points (outline, review). The framework rule is "Add an agent only when
+a skill cannot handle the task inline", and an agent would own no standard.
+An agent was drafted first and dropped on the user's request.
+
+Why Vomit and Marp, never mixed: the user presents from Vomit, which is
+private, so Marp is the default for others. Their note syntaxes collide:
+Marp shows `???` notes as slide text, and Vomit hides `<!-- -->` notes.
+
+Why no render script: Vomit has no export command. A headless Electron
+script that loads Vomit's PDF export page works, but it depends on Vomit
+internals and the user did not need it, so the visual check of Vomit decks
+goes to the user. Vomit's PDF page ignores the `theme` front matter, so the
+house style cannot reach Vomit PDFs.
+
+Decision: Jacqueline, November 8, 2026
+
+Why the house style is for .pptx only: the user wants it for PowerPoint
+(and Keynote, which opens .pptx), not for markdown decks.
+
+Decision: Jacqueline, November 8, 2026
+
+Why the house style lives in the repo as values only: the style showcase
+deck is personal, so `references/style.md` carries its colours, sizes and
+layouts, and no file or personal path. Tables are not in the showcase; the
+table style is inferred from the palette.
+
+| Claim                                    | Source                                   | Checked    |
+|------------------------------------------|------------------------------------------|------------|
+| Marp CLI flags                           | `marp --help`, marp-cli 4.5.1            | 2026-11-08 |
+| Marp needs `--no-stdin` without a TTY    | Hang, then marp's own message and rerun  | 2026-11-08 |
+| Marp `--pptx` is image-only              | Unzipped output, 0 text runs             | 2026-11-08 |
+| Vomit slide and notes markers            | vomit-vnext slideParser.js               | 2026-11-08 |
+| Vomit PDF page ignores theme             | vomit-vnext pdf-export.html              | 2026-11-08 |
+| pptx skill QA needs LibreOffice          | anthropic-skills:pptx SKILL.md           | 2026-11-08 |
+
+Marp CLI
+https://github.com/marp-team/marp-cli
+
+Decision: Jacqueline, November 8, 2026
 
 ## languages
 

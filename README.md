@@ -78,8 +78,11 @@ without reporting success.
 
 Lucy uses `local-docs/` for disposable agent-generated notes and reports.
 Required project documentation remains in the project's normal documentation
-location. Files already tracked by Git remain tracked; the script reports them
-but does not modify the repository index.
+location. Files already tracked by Git are reported. At a terminal, the script
+offers to untrack them with `git rm --cached` (default No); the files stay on
+disk and nothing is committed, so review and commit the removal yourself.
+Without a terminal, it only reports them. An untracked `AGENTS.md` or
+`CLAUDE.md` gets the Lucy reference on the next run.
 
 ## Migrating from Cowie
 
@@ -300,6 +303,7 @@ Install and wiring: `hooks/claude-hooks.md`. They need `jq` on PATH.
 | dear-lucy-explain      | Reconstruct decisions as ADRs    |
 | dear-lucy-repo-sync    | Safely pull repositories and summarize changes |
 | dear-lucy-questionnaire | Frame or re-frame an assignment as `usecase.md`, opt-in |
+| dear-lucy-presentation | Slide decks in Vomit or Marp, rendered to PDF |
 
 See `AGENTS.md` for when to load each skill.
 
@@ -333,38 +337,24 @@ by hand.
 
 ## Uninstall
 
-Remove skill symlinks:
 ```bash
-rm ~/.claude/skills/dear-lucy-* \
-   "${COPILOT_HOME:-$HOME/.copilot}"/skills/dear-lucy-* \
-   ~/.agents/skills/dear-lucy-* \
-   "${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}"/skills/dear-lucy-*
+~/dear-lucy/install.sh --uninstall
 ```
 
-Remove agent symlinks:
-```bash
-rm ~/.claude/agents/dear-lucy-*-agent.md \
-   "${COPILOT_HOME:-$HOME/.copilot}"/agents/dear-lucy-*-agent.md \
-   "${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}"/agents/dear-lucy-*-agent.md
-```
+This removes what `install.sh` created: skill, agent and global instruction
+symlinks that point into this repository, and the marker-delimited block in
+`${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}/AGENTS.md`. Personal content
+outside the markers is kept; the file is deleted only if the installer created
+it and nothing else remains. Other files and links are left unchanged, and
+each removal is printed. Empty directories are kept.
 
-Remove the marker-delimited dear-lucy block from
-`${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}/AGENTS.md`, preserving all
-personal content outside the markers.
+`install.sh` does not install hooks, so remove them yourself if you added them.
 
 Remove hook scripts:
 ```bash
 rm ~/.claude/hooks/block-terraform-apply.sh \
    ~/.claude/hooks/block-push-to-main.sh \
    ~/.claude/hooks/scan-staged-secrets.sh
-```
-
-Remove global instruction symlinks only if they point to this Lucy installation.
-Keep personal files that the installer preserved:
-```bash
-rm ~/.pi/agent/AGENTS.md \
-   "${CODEX_HOME:-$HOME/.codex}/AGENTS.md" \
-   "${COPILOT_HOME:-$HOME/.copilot}/copilot-instructions.md"
 ```
 
 From each project, remove the Lucy references from `AGENTS.md` and `CLAUDE.md`,
