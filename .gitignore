@@ -200,6 +200,9 @@ credentials.*
 # Taskfile
 .task/
 
+# dear-lucy disposable agent notes, plans and reports
+local-docs/
+
 # ==============================================================================
 # EXCEPTIONS — force-track specific files if needed
 # ==============================================================================
