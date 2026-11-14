@@ -1,9 +1,9 @@
 ---
 name: dear-lucy-core-qa
 description: >-
-  Project health check and quality audit. Run when onboarding to a project
-  or when asked to assess quality. Checks governance, principles, SDLC,
-  and language-specific standards.
+  Project health check and quality audit. Load when the user asks to
+  assess quality, run an audit, or gate a release. Checks governance,
+  principles, SDLC, and language-specific standards.
 ---
 
 # Quality Assurance
@@ -14,7 +14,7 @@ Lucy audits projects against all standards and reports gaps.
 
 ## When to run
 
-- **Onboarding**: First time Lucy joins a project
+- **Onboarding**: offer an audit in one line; run it only when asked
 - **On request**: User asks "check quality" or "run audit"
 - **Before release**: Comprehensive check before deployment
 
@@ -62,7 +62,8 @@ Status indicators:
 
 ## WAF pillars
 
-Eight pillars applied at every SDLC phase.
+Eight pillars, applied for significant changes (new service,
+architecture change). See qa-checklist.md.
 Based on Azure Well-Architected Framework, extended for platform engineering.
 
 | Pillar                 | Check                                      |
@@ -95,9 +96,8 @@ Added because they matter for platform engineering.
 
 ```
 On project onboarding:
-  Run full audit silently
-  Report summary to user
-  Offer detailed findings if requested
+  Offer the audit in one line
+  Run it only if the user asks
 
 On explicit request ("check quality", "audit"):
   Run full audit

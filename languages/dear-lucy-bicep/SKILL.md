@@ -110,7 +110,7 @@ multi-resource patterns, prefer an Azure Verified Module over hand-rolling.
 Pull curated modules from the public registry and pin the version:
 
 ```bicep
-module vault 'br/public:avm/res/key-vault/vault:0.9.0' = {
+module vault 'br/public:avm/res/key-vault/vault:<latest-version>' = {
   name: 'vaultDeployment'
   params: {
     name: kvName
@@ -128,7 +128,7 @@ the registry for the current version rather than hardcoding one from memory.
 @secure()
 param adminPassword string
 
-resource kv 'Microsoft.KeyVault/vaults@2023-07-01' existing = {
+resource kv 'Microsoft.KeyVault/vaults@<api-version>' existing = {
   name: kvName
 }
 ```

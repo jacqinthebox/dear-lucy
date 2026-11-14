@@ -43,7 +43,7 @@ Ask at most five, in this order:
 ## Checkpoint
 
 First read `usecase.md`, its git history, and the work since it last changed.
-Report in at most five lines: what was built outside scope, and whether
+Report briefly: what was built outside scope, and whether
 done when passes. Then ask at most three:
 
 1. What changed since the last version.

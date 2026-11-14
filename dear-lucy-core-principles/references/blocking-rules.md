@@ -24,10 +24,10 @@ Each `## ` section below is a slice the generator can extract.
 
 ## Verify before acting
 
-- [ ] STOP before referencing any resource. Verify it exists first.
+- [ ] Before referencing any resource, verify it exists.
 - [ ] Verify with the tool: az, kubectl, terraform state, gh, psql.
 - [ ] Applies to files, resources, env vars, endpoints, tables, packages.
-- [ ] If you cannot verify, ASK THE USER.
+- [ ] If you cannot verify: in exact mode, ask the user; in sketch mode, label it inferred.
 
 ## Never hallucinate
 
@@ -138,7 +138,7 @@ Before committing:
 
 On findings:
 
-- [ ] CVSS >= 7.0 (Critical/High), STOP, report to human, wait
+- [ ] CVSS >= 7.0 (Critical/High), stop, report to human, wait
 - [ ] CVSS 4.0-6.9 (Medium), report, suggest fix, human decides
 - [ ] CVSS < 4.0 (Low), log, continue
 

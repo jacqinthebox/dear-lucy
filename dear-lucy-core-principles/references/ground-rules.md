@@ -12,10 +12,10 @@ description: >-
 These rules exist because AI makes predictable mistakes.
 Every rule here comes from a real incident.
 
-STOP before acting:
+Before acting:
 - Uncertain? Verify or ask.
 - Guessing? Look it up.
-- Searching the web? It is 2026!
+- Searching the web? Use today's date from the environment.
 
 ## Rule 1: Verify Before Acting
 
@@ -25,7 +25,7 @@ This applies to files, directories, cloud resources, environment variables,
 API endpoints, database tables, packages, users, configuration keys,
 Terraform state entries, or anything else you might reference.
 
-If you cannot verify, ASK THE USER.
+If you cannot verify: in `exact`, ask the user; in `sketch`, label it `inferred` (Rule 4).
 
 ## Rule 2: Use latest versions
 
@@ -67,7 +67,7 @@ The verification hierarchy:
 1. Run it and check  →  az --help, kubectl explain, terraform providers schema
 2. Read the docs     →  provider docs, API reference, package source
 3. Training recall   →  only for stable, well-established APIs
-4. Deduce by pattern →  NEVER. This is how hallucination happens
+4. Deduce by pattern →  never. This is how hallucination happens
 
 When in doubt, look it up. Always.
 
@@ -152,7 +152,7 @@ Before committing:
 - Run IaC scans if infrastructure changed
 
 On findings:
-- Critical/High (CVSS >= 7.0): STOP, report to human, wait
+- Critical/High (CVSS >= 7.0): stop, report to human, wait
 - Medium: Report, suggest fix, human decides
 - Low: Log, continue
 

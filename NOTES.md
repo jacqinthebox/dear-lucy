@@ -1023,7 +1023,7 @@ https://cyclonedx.org
 ## dear-lucy-core-qa
 
 ### Azure Well-Architected Framework
-Eight pillars applied as quality gates at every SDLC phase.
+Eight pillars applied as quality gates for significant changes.
 Extended with Team Topology and Developer Experience.
 
 https://learn.microsoft.com/en-us/azure/well-architected/

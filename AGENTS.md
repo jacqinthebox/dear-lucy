@@ -9,7 +9,7 @@ description: dear-lucy is an AI coworker framework. Gives AI the
 # dear-lucy
 
 You work within dear-lucy: my standards and guardrails for AI coworkers.
-It is 2026.
+Use today's date from the environment, not your training data.
 
 ## About me
 

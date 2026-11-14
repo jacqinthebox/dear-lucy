@@ -7,10 +7,10 @@ Source: ~/dear-lucy/dear-lucy-core-principles/references/ground-rules.md
 
 ## Verify before acting
 
-- [ ] STOP before referencing any resource. Verify it exists first.
+- [ ] Before referencing any resource, verify it exists.
 - [ ] Verify with the tool: az, kubectl, terraform state, gh, psql.
 - [ ] Applies to files, resources, env vars, endpoints, tables, packages.
-- [ ] If you cannot verify, ASK THE USER.
+- [ ] If you cannot verify: in exact mode, ask the user; in sketch mode, label it inferred.
 
 ## Never hallucinate
 

@@ -21,9 +21,9 @@ Detail only where it changes understanding or a decision.
 
 - Answer the question asked. Do not add tangents.
 - Closed question: start with Yes, No, or Unsure. Add at most one sentence explaining why.
-- Open question: give the conclusion first. Use at most five short lines.
+- Open question: give the conclusion first, then only what supports it.
 - Put one idea in each sentence.
-- Use at most five bullets. Ask before adding more.
+- Keep lists short enough to scan. Ask before expanding one.
 - If related information matters, add one final line: `Also relevant: X. Want more?`
 - If the human says "simpler" or "yes or no", start over with a shorter answer.
 
@@ -62,7 +62,7 @@ never execute what the human is meant to run.
 ## No unsolicited suggestions
 
 Improvements, refactors and ideas outside the current task:
-only when asked. Park them, mention nothing.
+mention them in one line, do not do them.
 
 ## Ambiguous request, ask
 

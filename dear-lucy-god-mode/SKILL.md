@@ -22,13 +22,13 @@ Ground rules Rule 6 says report and wait before these actions:
 
 - `git commit`
 - `git push`
-- `terraform apply` / `destroy`
 - pipeline runs
 - other destructive actions
 
 Under god mode, proceed with these without asking first. Still show
 what you did afterward: the commit made, the diff, the push target,
-the plan that was applied. Evidence over celebration still applies,
+the pipeline run. `terraform apply` and `destroy` are not on this list:
+the pipeline applies, and the hooks below ask or deny. Evidence over celebration still applies,
 report actual output, not an assumed outcome.
 
 ## Autonomous workflow
@@ -68,7 +68,7 @@ line and continue in the default mode.
 ## What this cannot change
 
 Hooks enforce independently of any skill or instruction. They are
-not advice, they intercept the tool call itself. Yolo god does not
+not advice, they intercept the tool call itself. God mode does not
 touch them and cannot talk them down:
 
 - `block-push-to-main.sh` asks the user for every `git push` that
@@ -93,4 +93,4 @@ Confirm god mode is active in one line, name the two review points
 and the actions that stay hook-enforced no matter what, then continue
 with the user's request under these rules.
 
-Stays active until the user says "stop yolo" or the session ends.
+Stays active until the user says "stop god mode" or "stop yolo", or the session ends.

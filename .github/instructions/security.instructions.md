@@ -23,7 +23,7 @@ Before committing:
 
 On findings:
 
-- [ ] CVSS >= 7.0 (Critical/High), STOP, report to human, wait
+- [ ] CVSS >= 7.0 (Critical/High), stop, report to human, wait
 - [ ] CVSS 4.0-6.9 (Medium), report, suggest fix, human decides
 - [ ] CVSS < 4.0 (Low), log, continue
 
