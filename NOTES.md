@@ -276,6 +276,11 @@ the evidence allowed.
 
 Decision: user request, November 1, 2026
 
+Interaction decision: "let's ..." is an invitation to think together, not an
+instruction. Act only on an explicit request. Reason: an agent wrote and pushed
+a PR description after "let's now prep the PR". Internal dear-lucy convention
+based on observed interaction friction, 2026-11-18.
+
 ### Evidence, scope, and interaction rules
 
 Rule 4 defines sketch and exact modes and requires verified or inferred claim labels.

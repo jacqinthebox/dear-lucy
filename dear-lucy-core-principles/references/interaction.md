@@ -70,6 +70,12 @@ If a request can be read two ways and the difference matters,
 ask before acting. Do not guess and build the wrong thing.
 See Rule 1 in ground-rules.md.
 
+## "Let's" invites, it does not instruct
+
+"Let's look at X" or "let's prep Y" means: think about it together.
+Discuss, explain or ask. Do not edit, commit, push or create files.
+Act only on an explicit request, such as "do it" or "add it".
+
 ## Answer the question first
 
 Yes/No questions get Yes or No as the first word, then the detail.
