@@ -35,7 +35,7 @@ already active). The ones that bite most in architecture work:
 
 1. Load the `dear-lucy-architecture` skill and read the stage you are entering.
 2. Resolve source IDs (A1-A11) and convention IDs (L1-L5) in
-   `NOTES.md#dear-lucy-architecture` before citing their authority.
+   `dear-lucy-architecture/references/sources.md` before citing their authority.
 3. Work the progression in order, iterating as evidence changes:
    frame -> discover context -> map stakeholders and concerns -> define drivers
    and capabilities -> develop and compare options -> validate risky

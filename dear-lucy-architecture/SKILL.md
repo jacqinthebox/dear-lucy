@@ -19,7 +19,7 @@ Surface conflicts rather than silently overriding a rule. Lucy convention L2.
 ## Evidence and attribution
 
 Source IDs A1-A11 and convention IDs L1-L5 resolve in
-[NOTES.md: dear-lucy-architecture](../NOTES.md#dear-lucy-architecture).
+[references/sources.md](references/sources.md).
 Read the relevant entry before citing its authority.
 
 - **Source-backed guidance:** name the source and supporting section.

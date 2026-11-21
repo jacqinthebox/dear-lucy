@@ -8,7 +8,7 @@ description: >-
 # Working on dear-lucy
 
 Load `dear-lucy-core-principles` and `dear-lucy-core-sdlc`.
-Trace every decision to `NOTES.md`.
+Cite the source for each decision in the file it changes.
 
 ## Generated files
 
@@ -25,7 +25,7 @@ Edit `dear-lucy-core-principles/references/blocking-rules.md` or
 - DRY: link to existing dear-lucy skills instead of repeating their standards.
 - KISS: keep skills focused.
 - YAGNI: add only what is needed now.
-- Put links and resources in `NOTES.md`, not `SKILL.md`.
+- Put links and resources in the skill's `references/` folder, not `SKILL.md`.
 - Put the instructions agents need directly in `SKILL.md`.
 - Give each rule one owner. Ground rules own prose. Blocking rules own
   checklists. Governance owns resource rules. Other files link to the owner.
@@ -43,7 +43,7 @@ Edit `dear-lucy-core-principles/references/blocking-rules.md` or
    project layout, dependencies, and a reference pointer.
 2. Create `languages/dear-lucy-<language>/references/security.md`.
    Add other references only when needed.
-3. Update `NOTES.md` with the language and authoritative sources.
+3. Put the language's authoritative sources in `references/`, linked from `SKILL.md`.
 4. Add language-specific QA checks to
    `dear-lucy-core-qa/references/qa-checklist.md`.
 5. Add the language to `agents/source/dear-lucy-coder-agent.md`.
