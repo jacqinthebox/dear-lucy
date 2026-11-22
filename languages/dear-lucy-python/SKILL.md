@@ -22,7 +22,7 @@ Never ignore Bandit high-severity findings (CVSS >= 7.0).
 
 ## style
 
-See dear-lucy-core-principles/references/linting.md for Python style.
+See dear-lucy-engineering/references/linting.md for Python style.
 Ruff handles formatting. PEP 8 is the baseline.
 
 ---

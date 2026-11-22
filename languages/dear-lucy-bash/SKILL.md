@@ -48,7 +48,7 @@ Key Vault, Vault or the environment.
 
 ## style
 
-See dear-lucy-core-principles/references/linting.md. shfmt formats.
+See dear-lucy-engineering/references/linting.md. shfmt formats.
 
 - Long flags (`--resource-group`, not `-g`) where the tool supports them
   on every target platform.

@@ -15,9 +15,7 @@ repository evidence.
 
 This skill explains an existing implementation. It does not design a target
 architecture. Use `dear-lucy-architecture` for greenfield or major-change
-architecture, `dear-lucy-core-qa` for a quality audit and
-`dear-lucy-explain` when the user explicitly wants undocumented decisions
-reconstructed.
+architecture, `dear-lucy-core-qa` for a quality audit.
 
 ## Hard rules
 
@@ -39,8 +37,7 @@ reconstructed.
 7. Do not expose credentials or secret values. Report only the secret name,
    purpose and evidence location.
 8. Do not present all findings at once. Complete one topic, stop and wait for
-   the user to request the next. Exception: under `dear-lucy-god-mode`,
-   deliver the overview and all topics in one report.
+   the user to request the next.
 
 ## Analysis method
 

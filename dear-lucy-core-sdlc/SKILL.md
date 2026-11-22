@@ -37,7 +37,7 @@ Five phases. Never skip. Never move on without passing gates.
 **Building it.**
 
 - Commit hooks configured before first commit
-- Coding principles enforced (load dear-lucy-core-principles)
+- Coding principles enforced (load dear-lucy-engineering)
 - Blocking rules active
 - Makefile gates running on every commit
 

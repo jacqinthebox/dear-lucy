@@ -26,11 +26,11 @@ Source: dear-lucy-core-governance
 
 ## Principles
 
-Source: dear-lucy-core-principles
+Source: AGENTS.md ground rules and dear-lucy-engineering
 
 | Check                | How to verify                      | Pass criteria                       |
 |----------------------|------------------------------------|-------------------------------------|
-| Ground rules         | CLAUDE.md or AGENTS.md exists      | References dear-lucy-core-principles         |
+| Ground rules         | CLAUDE.md or AGENTS.md exists      | Contains the ground rules           |
 | Everything as code   | No manual infrastructure changes   | All changes via PR                  |
 | Commit format        | Review recent commits              | Matches ground rule 8: conventional commits if semver, else short subject |
 | 4-eyes principle     | Check branch protection            | PRs required, reviews enforced      |

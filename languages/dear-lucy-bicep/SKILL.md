@@ -30,7 +30,7 @@ Prefer managed identity over keys and connection strings for resource auth.
 
 ## style
 
-See dear-lucy-core-principles/references/linting.md for the general stance.
+See dear-lucy-engineering/references/linting.md for the general stance.
 The Bicep linter is the baseline; configure it in `bicepconfig.json` and run
 `az bicep lint` (or `bicep lint`) in pre-commit and CI. Use camelCase for
 symbolic names, `@description` on every parameter and output, and decorators

@@ -52,6 +52,22 @@ inject_block() {
   fi
 }
 
+# Remove Lucy symlinks in a directory whose target no longer exists,
+# such as skills or agents that were removed from this checkout.
+remove_stale_links() {
+  local dir="$1" link
+  for link in "$dir"/dear-lucy-*; do
+    [ -L "$link" ] || continue
+    [ -e "$link" ] && continue
+    case "$(readlink "$link")" in
+      "$SCRIPT_DIR"/*)
+        rm "$link" || return 1
+        printf 'Removed stale link %s\n' "$link"
+        ;;
+    esac
+  done
+}
+
 install_to() {
   local skills_dir="$1" old d name
   mkdir -p "$skills_dir" || return 1
@@ -70,6 +86,8 @@ install_to() {
     rm "$old" || return 1
     echo "Removed old symlink $(basename "$old")"
   fi
+
+  remove_stale_links "$skills_dir" || return 1
 
   # Link core skills
   for d in "$SCRIPT_DIR"/dear-lucy-*/; do
@@ -138,7 +156,7 @@ uninstall() {
       unlink_if_lucy "$link" || return 1
     done
   done
-  for link in "$HOME/.pi/agent/AGENTS.md" "$codex_home/AGENTS.md" "$copilot_home/copilot-instructions.md"; do
+  for link in "$HOME/.pi/agent/AGENTS.md" "$codex_home/AGENTS.md" "$copilot_home/copilot-instructions.md" "$HOME/.claude/CLAUDE.md"; do
     unlink_if_lucy "$link" || return 1
   done
   remove_block "$opencode_config/AGENTS.md" || return 1
@@ -192,6 +210,7 @@ for runtime in claude copilot opencode; do
     copilot) agents_dir="$copilot_home/agents" ;;
     opencode) agents_dir="$opencode_config/agents" ;;
   esac
+  remove_stale_links "$agents_dir" || return 1
   ls "$SCRIPT_DIR/agents/$runtime"/*.md >/dev/null 2>&1 || continue
   mkdir -p "$agents_dir" || return 1
   for agent in "$SCRIPT_DIR/agents/$runtime"/*.md; do
@@ -214,6 +233,8 @@ for target in "$HOME/.pi/agent" "$codex_home"; do
   link_if_missing "$SCRIPT_DIR/AGENTS.md" "$target/AGENTS.md" || return 1
 done
 link_if_missing "$SCRIPT_DIR/AGENTS.md" "$copilot_home/copilot-instructions.md" || return 1
+# Claude Code reads ~/.claude/CLAUDE.md every session, not AGENTS.md.
+link_if_missing "$SCRIPT_DIR/AGENTS.md" "$HOME/.claude/CLAUDE.md" || return 1
 
 # opencode's global AGENTS.md is personal (caveman etc.), so link-if-missing
 # cannot apply. Manage a marker-delimited block inside it instead.
@@ -223,9 +244,8 @@ link_if_missing "$SCRIPT_DIR/AGENTS.md" "$copilot_home/copilot-instructions.md" 
 lucy_block='<!-- dear-lucy:start -->
 ## dear-lucy (managed by ~/dear-lucy/install.sh, do not edit inside markers)
 
-Ground rules from dear-lucy apply every session.
-Use the skill tool to load `dear-lucy-core-principles` before other work.
-Rule list: ~/dear-lucy/AGENTS.md
+Read ~/dear-lucy/AGENTS.md at the start of every session and follow it.
+It holds how to work with me and the ground rules.
 <!-- dear-lucy:end -->'
 inject_block "$opencode_config/AGENTS.md" "$lucy_block" || return 1
 

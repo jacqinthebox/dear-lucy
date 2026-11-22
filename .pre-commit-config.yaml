@@ -15,18 +15,3 @@ repos:
     rev: v0.11.0.1
     hooks:
       - id: shellcheck
-
-  - repo: local
-    hooks:
-      - id: setup-tests
-        name: Setup regression tests
-        entry: make test
-        language: system
-        files: ^(init\.sh|install\.sh|tests/|Makefile|sync-agents\.sh|agents/|hooks/)
-        pass_filenames: false
-      - id: sync-agents
-        name: Cross-agent rule files are generated, not edited
-        entry: make check-sync
-        language: system
-        files: ^(dear-lucy-core-principles/references/blocking-rules\.md|sync-agents\.sh|GEMINI\.md|\.github/|agents/)
-        pass_filenames: false

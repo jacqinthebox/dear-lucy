@@ -28,7 +28,7 @@ Never ignore high or critical dependency findings.
 
 ## style
 
-See dear-lucy-core-principles/references/linting.md for general style.
+See dear-lucy-engineering/references/linting.md for general style.
 Use TypeScript strict mode unless the project has an explicit migration
 reason not to.
 

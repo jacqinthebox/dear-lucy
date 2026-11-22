@@ -136,27 +136,6 @@ repository at that path), god mode does not apply and the push asks.
 
 ---
 
-## SessionStart: load ground rules
-
-SessionStart stdout is added to the session as context Claude can read.
-Most other events write stdout to the debug log only.
-
-```json
-{
-  "hooks": {
-    "SessionStart": [{
-      "matcher": "",
-      "hooks": [{
-        "type": "command",
-        "command": "cat ~/dear-lucy/dear-lucy-core-principles/SKILL.md ~/dear-lucy/dear-lucy-core-principles/references/ground-rules.md"
-      }]
-    }]
-  }
-}
-```
-
----
-
 ## Testing a hook
 
 Hooks fail silently when they are wrong. Feed one a fake event and check
@@ -193,6 +172,5 @@ Available to hooks. None of them carry tool arguments.
 | Hooks receive JSON on stdin, not env vars          | https://code.claude.com/docs/en/hooks                | 2026-07-29 |
 | PreToolUse blocks on exit 2, exit 1 does not block | https://code.claude.com/docs/en/hooks                | 2026-07-29 |
 | `permissionDecision` values and decision JSON      | https://code.claude.com/docs/en/hooks                | 2026-07-29 |
-| SessionStart stdout is added as context            | https://code.claude.com/docs/en/hooks                | 2026-07-29 |
 | Matcher semantics for tool names                   | https://code.claude.com/docs/en/hooks                | 2026-07-29 |
 | `gitleaks git --staged` scans staged changes       | `gitleaks git --help`, gitleaks 8.30.1               | 2026-07-29 |

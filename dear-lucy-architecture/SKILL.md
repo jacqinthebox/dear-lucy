@@ -48,8 +48,7 @@ Lucy scope convention L5:
 - architecture options and trade-offs.
 
 Do not load this skill to assess an existing implementation. Use
-`dear-lucy-core-qa` for quality review and `dear-lucy-explain` to reconstruct
-decisions from existing code.
+`dear-lucy-core-qa` for quality review.
 
 ## Hard rules
 
@@ -69,9 +68,6 @@ These are Lucy's rules, not a claim that a standard mandates this checklist.
    A7, "Architect's responsibilities"; A9.
 7. Obtain human approval at every gate before moving to the next stage.
    Lucy approval convention L1, applying ground rule 6.
-   Under `dear-lucy-god-mode`, run all stages, record each gate decision
-   as proposed, and obtain one approval for the whole package before any
-   implementation starts.
 
 ## Architecture progression
 
@@ -319,7 +315,6 @@ requirements imposed by the external frameworks.
 | SDLC phase and gates                  | `dear-lucy-core-sdlc`         |
 | Architecture and implementation audit | `dear-lucy-core-qa`           |
 | Rules for cloud resources             | `dear-lucy-core-governance`   |
-| Existing-code decision reconstruction | `dear-lucy-explain`           |
 | Terraform implementation              | `dear-lucy-terraform`         |
 | Kubernetes implementation             | `dear-lucy-kubernetes`        |
 

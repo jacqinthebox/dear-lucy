@@ -24,7 +24,7 @@ Never suppress errors with `@` operator in production code.
 
 ## style
 
-See dear-lucy-core-principles/references/linting.md for general style.
+See dear-lucy-engineering/references/linting.md for general style.
 PSR-12 is the baseline. PHP-CS-Fixer handles formatting.
 
 ---

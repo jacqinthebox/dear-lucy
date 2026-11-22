@@ -43,7 +43,7 @@ They are assumptions about a useful minimum structure, to be validated in
 real engagements and tailored with the human.
 
 Approval at each gate applies
-`dear-lucy-core-principles/references/ground-rules.md`, Rule 6, and the phase
+`AGENTS.md`, ground rule 6, and the phase
 gates in `dear-lucy-core-sdlc/SKILL.md`. It is a Lucy requirement, not an ISO,
 TOGAF or Microsoft requirement. Reopening a decision is expected when new
 evidence changes its basis; A6, A10 and A11 describe iterative work.
@@ -56,7 +56,7 @@ alternatives that cannot be selected.
 ### L2: Why claim-level evidence
 
 Local evidence convention, applying ground rules 1, 4, 7, 11 and 12 in
-`dear-lucy-core-principles/references/ground-rules.md`.
+the ground rules in `AGENTS.md`.
 Every substantive recommendation must trace to inspected guidance, customer
 evidence or a labelled local decision. Facts, constraints, assumptions,
 risks, options and decisions are Lucy's working taxonomy; A6 motivates
@@ -105,8 +105,7 @@ validated method. Assess its usefulness during engagements.
 Local repository design choice. `dear-lucy-core-sdlc/SKILL.md` defines phase
 gates but not an architecture-development method.
 `dear-lucy-core-qa/SKILL.md` owns quality assessment.
-`dear-lucy-explain/SKILL.md` reconstructs decisions from existing code and
-remains deliberately invoked. Specialist skills retain implementation rules.
+Specialist skills retain implementation rules.
 Architecture development coordinates these responsibilities without copying
 their guidance. These boundaries are repository conventions, not external
 standards.
@@ -195,4 +194,3 @@ not immutable editions.
 | A11 | Iterative delivery and POC limitations | Microsoft: https://learn.microsoft.com/en-us/azure/well-architected/architect-role/collaboration                                   | 2026-09-24 |
 
 ---
-

@@ -9,8 +9,8 @@ description: >-
 # Presentations
 
 A deck explains a proof of concept or a decision to people who were not in
-the room. Follow dear-lucy-core-principles for shared rules. Writing style
-is AGENTS.md "Writing style": no em dashes, no emojis, no dramatics. Mode
+the room. Follow AGENTS.md for shared rules. Writing style
+is AGENTS.md "Writing and commits": no em dashes, no emojis, no dramatics. Mode
 is ground rule 4; no mode means sketch.
 
 References:

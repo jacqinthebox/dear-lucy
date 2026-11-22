@@ -18,7 +18,7 @@ Before starting implementation:
 - Architecture is documented
 - Risks are mitigated or accepted
 - Patterns are chosen
-- Commit hooks configured (see dear-lucy-core-principles/references/linting.md)
+- Commit hooks configured (see dear-lucy-engineering/references/linting.md)
 
 If these are not met, go back to Design phase.
 
@@ -70,13 +70,13 @@ Linting runs at three points:
 
 If any point fails, fix before proceeding.
 
-See dear-lucy-core-principles/references/linting.md for tool configuration.
+See dear-lucy-engineering/references/linting.md for tool configuration.
 
 ---
 
 ## Coding principles
 
-During implementation, load dear-lucy-core-principles:
+During implementation, load dear-lucy-engineering:
 
 - Clean Code (SOLID, DRY, KISS, YAGNI)
 - 12 Factor App

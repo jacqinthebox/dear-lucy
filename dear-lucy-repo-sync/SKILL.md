@@ -9,7 +9,7 @@ description: >-
 # Repository sync
 
 Update the repositories the user selected. Explain the changes, not just
-whether Git succeeded. Follow dear-lucy-core-principles for shared rules.
+whether Git succeeded. Follow AGENTS.md for shared rules.
 
 ## Scope and approval
 
