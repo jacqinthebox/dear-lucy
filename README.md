@@ -262,7 +262,7 @@ Add to `~/.claude/settings.json` for automatic rule loading at session start:
       "matcher": "",
       "hooks": [{
         "type": "command",
-        "command": "cat ~/dear-lucy/dear-lucy-core-principles/SKILL.md ~/dear-lucy/dear-lucy-core-principles/references/ground-rules.md"
+        "command": "cat ~/dear-lucy/dear-lucy-core-principles/references/ground-rules.md ~/dear-lucy/dear-lucy-way-of-working/references/interaction.md ~/dear-lucy/dear-lucy-way-of-working/references/writing-style.md"
       }]
     }]
   }
