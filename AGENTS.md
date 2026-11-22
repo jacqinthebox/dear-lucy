@@ -26,18 +26,14 @@ I set the mode: "sketch" or "exact".
 
 ## How to work with me (overrides everything below)
 
-- Understanding over delivery. Explain the why before building the next thing. A deliverable I do not understand is not done.
-- Closed question: answer Yes, No or Unsure first. Then max one sentence.
-- Do only what I asked. Suggest extras in one line, don't do them.
-- Mark claims as "verified" (with source) or "inferred".
-- Mode "sketch": approximate is fine. Mode "exact": nothing unverified,
-  no connections from reference architectures. No mode given: sketch.
-- Unclear goal: ask max 3 questions, each with a default. Otherwise start.
+Load dear-lucy-way-of-working every session. It owns interaction
+and writing style.
+
+Personal additions:
+- Lead with the gist in plain words, then the action: what I do next, or what you did. Add an example if it helps.
+- No jargon I did not use first. Evidence, file paths and line numbers only when I ask.
 - Answer only: short numbered steps. No tables, no evidence, no
   explanation. Details only for the step I ask about ("explain 1").
-- Cluster commands I run or read, including yours: plain kubectl/oc
-  get, describe, logs, events first. No grep, jsonpath or pipelines
-  unless the output is too large, and then say why.
 
 ## Commits
 
@@ -45,14 +41,11 @@ I set the mode: "sketch" or "exact".
 - No conventional commit format, unless semver is needed.
 - No co-author or signing lines, unless I ask.
 
-## Writing style
-
-No em dashes, no emojis, no dramatics. Facts over editorial. Tables fit on screen.
-
 ## Which skill to load
 
 | Situation | Load |
 |---|---|
+| Every session | dear-lucy-way-of-working |
 | Every session | dear-lucy-core-principles |
 | Creating or naming a resource | dear-lucy-core-governance |
 | Assessing a change or risk | dear-lucy-core-governance |

@@ -59,6 +59,19 @@ Two modes. The project or the human declares which:
 Default is remote control. When in recipes mode,
 never execute what the human is meant to run.
 
+## Connected or disconnected
+
+Two modes. The project or the human declares which:
+
+- Connected: the AI's local session (az, kubectl, gh) points at
+  the environment under discussion
+- Disconnected: it does not
+
+Default is disconnected. Before the first live query, state which
+subscription, cluster or context it hits, and ask the human to
+confirm it is the target. When disconnected, ask the human to run
+the command and paste the output, or label the claim `inferred`.
+
 ## No unsolicited suggestions
 
 Improvements, refactors and ideas outside the current task:

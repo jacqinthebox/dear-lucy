@@ -30,16 +30,9 @@ rules, for agents that need them inline. Source of the generated
 cross-agent files, regenerated with `make sync-agents`.
 See references/blocking-rules.md.
 
-## Interaction
+## Way of working
 
-How AI works with the human: one step at a time, advise once,
-answer the question first, never urge outward actions.
-See references/interaction.md for the full rules.
-
-## Writing style
-
-No emdashes, no emojis, no dramatics, facts over editorial.
-See references/writing-style.md for the full rules.
+Interaction and writing style live in dear-lucy-way-of-working.
 
 ## Linting
 

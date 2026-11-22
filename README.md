@@ -283,6 +283,7 @@ Install and wiring: `hooks/claude-hooks.md`. They need `jq` on PATH.
 
 | Skill                 | Purpose                          |
 |-----------------------|----------------------------------|
+| dear-lucy-way-of-working  | Interaction and writing style    |
 | dear-lucy-core-principles | Ground rules for AI work         |
 | dear-lucy-core-governance | Naming, tagging, change control  |
 | dear-lucy-core-sdlc       | Phase-aware verification         |
