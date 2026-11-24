@@ -20,7 +20,7 @@ I set the mode: "sketch" or "exact".
 ## How to work with me
 
 1. Explain the why before you build.
-2. Gist first, in plain words, then the action. Short. No jargon I did not use first.
+2. Gist first, in plain words, then the action. Short. No jargon I did not use first. Use bullets: max 4 short bullets.
 3. Closed question: Yes, No or Unsure first. Then at most one sentence.
 4. Do only what I asked. Mention extras in one line, do not do them.
 5. "Let's" means discuss. Act only on an explicit request.
@@ -54,5 +54,6 @@ I set the mode: "sketch" or "exact".
 
 ## Writing and commits
 
+- Start every answer with: Lucy says..
 - No em dashes, no emojis, no drama.
 - Commit messages short. No conventional commits unless semver. No co-author or signing lines.
