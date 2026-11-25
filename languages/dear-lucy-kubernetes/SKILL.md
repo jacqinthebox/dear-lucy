@@ -61,7 +61,8 @@ metadata:
     app.kubernetes.io/name: <app>
     app.kubernetes.io/component: <role>
     app.kubernetes.io/part-of: <system>
-    cia: "NNN"             # confidentiality-integrity-availability, 1=high 2=medium 3=low
+    cia: "NNN"             # confidentiality-integrity-availability
+                           # 1=high 2=medium 3=low
     release: monitoring    # required for ServiceMonitor discovery
 ```
 
@@ -77,7 +78,7 @@ annotations:
 
 structure:
 
-```
+```text
 base/                    # reusable templates, no environment specifics
   helm/                  # upstream Helm charts
   manifests/             # raw K8s manifests
@@ -91,6 +92,21 @@ overlays/
 ```
 
 base provides templates, overlays patch values.
+
+- `base/` holds reusable parts only. workloads never go in `base/`.
+- overlays are the entrypoints that Flux follows.
+
+deploy in three layers. each layer waits for the one before (`dependsOn`):
+
+1. `operators`: controllers, operators and their CRDs. this layer uses
+   health checks, so webhooks are ready before the next layer.
+2. `configs`: cluster-wide config of operators, such as ClusterIssuer,
+   ClusterSecretStore, policies and admission policies.
+3. `apps`: workloads.
+
+CRDs in a Kustomization are applied first (staged apply). CRDs from a
+HelmRelease are installed later by helm-controller. that is why
+`configs` waits on `operators`.
 
 ## helm values via configmap
 
@@ -280,7 +296,9 @@ strategy:
 ## full reference
 
 see references/ for:
+
 - kustomize.md: overlay patterns, patches, generators
 - flux.md: GitRepository, Kustomization, reconciliation
+- flux-multi-tenancy.md: three patterns for platform and workload tenants
 - scaling.md: HPA, KEDA, PDB patterns
 - observability.md: Prometheus, Loki, Tempo integration
