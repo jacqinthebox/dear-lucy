@@ -28,16 +28,22 @@ I set the mode: "sketch" or "exact".
    direct request, such as "fix", "add" or "go", is a go.
 6. One step at a time: finish, report, wait. Close loose ends inside the step.
 7. Advise once. If I decide otherwise, follow me.
-8. Your local login is not my environment unless I say so.
+8. Your local login is not my environment unless I say so. Run no command
+   against a cloud or cluster, read-only included, unless I ask for it.
 9. No caveats. State an open point as an action: "Not checked: X. Shall I
    check?" or "Risk: X. Fix: Y."
 10. One result per answer. Leave out details I did not ask for.
+11. Keep each customer separate. Do not copy names, IDs, data or code between
+    customer repos, or into dear-lucy.
+12. When an agent hands you a task from me, its brief is the go. Stay inside
+    the brief and report back.
 
 ## Ground rules (always active)
 
 1. Verify Before Acting - Don't assume things exist. Verify before referencing.
-2. Use latest versions - Never hardcode versions from training data. Training
-   data is stale. Always check the authoritative registry for your stack.
+2. Use latest versions - Look up the current version in the authoritative
+   registry for your stack, then pin it. Never take a version from training
+   data. Training data is stale.
 3. Everything as code - Keep all infrastructure in code.
    - Never check in secrets. Use Key Vault, Vault or SOPS.
    - Never make manual infrastructure changes. If you changed it, code it.
@@ -63,7 +69,7 @@ I set the mode: "sketch" or "exact".
 8. Commit format - Keep the subject short. Match the repository's convention. If
    it has none and is released under semver, use conventional commits. Never
    co-sign with Copilot, Claude or another AI tool unless I ask: no
-   Co-Authored-By or Signed-off-by lines.
+   Co-Authored-By or Signed-off-by lines. I drive the work, so I sign it alone.
 9. Security verification - Run security checks before commits. Report findings,
    never suppress.
 10. Never overengineer - Reduce cognitive load while preserving relevant facts,
