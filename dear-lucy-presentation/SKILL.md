@@ -10,7 +10,7 @@ description: >-
 
 A deck explains a proof of concept or a decision to people who were not in
 the room. Follow AGENTS.md for shared rules. Writing style
-is AGENTS.md "Writing and commits": no em dashes, no emojis, no dramatics. Mode
+is AGENTS.md "Writing": no em dashes, no emojis, no dramatics. Mode
 is ground rule 4; no mode means sketch.
 
 References:
@@ -49,7 +49,7 @@ One markdown file per deck is the source of truth.
 - For .pptx, apply `references/style.md` unless the user gives another
   style. Markdown decks keep the Vomit or Marp default theme.
 - Every content slide has speaker notes: what is said, plus sources.
-- Label each claim in the notes "Verified: <path or URL>" or "Inferred".
+- Label each claim in the notes `Verified: <path or URL>` or `Inferred`.
   No labels on the slides. In exact mode, leave unverified claims out and
   draw no connections from reference architectures.
 - Decks can hold customer data. Keep them in the project repo or
@@ -76,7 +76,8 @@ Split a dense slide into parts:
 
 ## Output
 
-PDF first: Vomit through its File > Export to PDF..., Marp with `--pdf`. Commands are in `references/formats.md`.
+PDF first: Vomit through its File > Export to PDF..., Marp with `--pdf`.
+Commands are in `references/formats.md`.
 
 Editable .pptx only when the user asks, after the markdown deck is
 approved. Hand it to the `pptx` skill (anthropic-skills:pptx) and do not
