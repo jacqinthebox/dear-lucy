@@ -123,8 +123,13 @@ repos:
 
 https://pre-commit.com
 
-`init.sh` generates a pinned config per stack. Per-stack examples:
-`pre-commit-examples.yaml` in the dear-lucy repository root.
+Set it up only inside a git repository. Not every folder is one. Check
+first with `git rev-parse --is-inside-work-tree`.
+
+- No `.pre-commit-config.yaml`: offer to write one for the repo's stack,
+  with versions looked up and pinned.
+- Config present but no `.git/hooks/pre-commit`: say so and offer to run
+  `pre-commit install`.
 
 ---
 
