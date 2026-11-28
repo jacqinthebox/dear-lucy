@@ -147,6 +147,32 @@ remove_block() {
   fi
 }
 
+# Link the Lucy hook scripts into ~/.claude/hooks. Registering them in
+# ~/.claude/settings.json stays a manual step: that file is personal.
+install_hooks() {
+  local hooks_dir="$HOME/.claude/hooks" settings="$HOME/.claude/settings.json"
+  local hook missing=false
+  mkdir -p "$hooks_dir" || return 1
+  for hook in "$SCRIPT_DIR"/hooks/*.sh; do
+    link_if_missing "$hook" "$hooks_dir/$(basename "$hook")" || return 1
+    if ! grep -qF "hooks/$(basename "$hook")" "$settings" 2>/dev/null; then
+      missing=true
+    fi
+  done
+  [ "$missing" = true ] || return 0
+  echo "Lucy hooks are not registered in $settings."
+  echo "Add this entry to hooks.PreToolUse, then restart Claude Code:"
+  printf '{\n  "matcher": "Bash",\n  "hooks": [\n'
+  local first=true
+  for hook in "$SCRIPT_DIR"/hooks/*.sh; do
+    [ "$first" = true ] || printf ',\n'
+    first=false
+    printf '    { "type": "command", "command": "~/.claude/hooks/%s" }' \
+      "$(basename "$hook")"
+  done
+  printf '\n  ]\n}\n'
+}
+
 # Undo install: Lucy symlinks in the skill, agent and instruction locations,
 # and the opencode block. Uses main's SCRIPT_DIR, TARGETS and profile paths.
 uninstall() {
@@ -156,11 +182,14 @@ uninstall() {
       unlink_if_lucy "$link" || return 1
     done
   done
+  for link in "$HOME/.claude/hooks"/*.sh; do
+    unlink_if_lucy "$link" || return 1
+  done
   for link in "$HOME/.pi/agent/AGENTS.md" "$codex_home/AGENTS.md" "$copilot_home/copilot-instructions.md" "$HOME/.claude/CLAUDE.md"; do
     unlink_if_lucy "$link" || return 1
   done
   remove_block "$opencode_config/AGENTS.md" || return 1
-  echo "Hook scripts and ~/.claude/settings.json are not managed by install.sh; remove Lucy hooks there by hand if you added them."
+  echo "Remove the Lucy hook entries from ~/.claude/settings.json by hand."
   echo "Uninstall completed. Files and links not pointing to $SCRIPT_DIR were left unchanged."
 }
 
@@ -248,6 +277,8 @@ Read ~/dear-lucy/AGENTS.md at the start of every session and follow it.
 It holds how to work with me and the ground rules.
 <!-- dear-lucy:end -->'
 inject_block "$opencode_config/AGENTS.md" "$lucy_block" || return 1
+
+install_hooks || return 1
 
 echo "Installation completed. Review any warnings for files left unchanged."
 )
