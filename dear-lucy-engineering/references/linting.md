@@ -116,12 +116,30 @@ repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: <latest>
     hooks:
-      - id: ruff
+      - id: ruff-check
         args: [--fix]
       - id: ruff-format
 ```
 
 https://pre-commit.com
+
+### Hook repos per stack
+
+Hook ids are verified against each repo's `.pre-commit-hooks.yaml`
+(checked 2026-11-28). The repo lives at `https://github.com/<repo>`.
+
+- All: `pre-commit/pre-commit-hooks` with `trailing-whitespace`,
+  `end-of-file-fixer`, `check-yaml` and `check-added-large-files`
+- All: `gitleaks/gitleaks` with `gitleaks`
+- Terraform: `antonbabenko/pre-commit-terraform` with `terraform_fmt` and
+  `terraform_tflint`. These call the local `terraform` and `tflint`.
+- Terraform: `bridgecrewio/checkov` with `checkov`. It builds its own
+  Python environment.
+- Bash: `shellcheck-py/shellcheck-py` with `shellcheck`
+- Bash: `scop/pre-commit-shfmt` with `shfmt`
+- Python: `astral-sh/ruff-pre-commit` with `ruff-check` and `ruff-format`
+
+### Setup
 
 Set it up only inside a git repository. Not every folder is one. Check
 first with `git rev-parse --is-inside-work-tree`.
@@ -163,7 +181,7 @@ Linting runs in CI. Failures block merge.
 lint:
   stage: validate
   script:
-    - make lint
+    - make check
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 ```

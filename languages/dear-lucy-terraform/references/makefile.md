@@ -50,8 +50,10 @@ test-all:
 		terraform -chdir=$$stack test; \
 	done
 
-# CI gate - all checks
-ci: fmt validate-all test-all
+# Check gate - same locally and in CI
+check:
+	pre-commit run --all-files
+	$(MAKE) fmt validate-all test-all
 ```
 
 ---
@@ -89,27 +91,16 @@ make validate STACK=aks
 # Plan specific deployment
 make plan STACK=aks ENV=dev
 
-# Run all CI checks
-make ci
+# Run all checks, as CI does
+make check
 ```
 
 ---
 
 ## Commit Gate
 
-Enforce checks before commit:
-
-```makefile
-commit: fmt-fix validate test
-	@if [ -z "$(msg)" ]; then \
-		echo "Error: make commit msg=\"your message\""; \
-		exit 1; \
-	fi
-	git commit -m "$(msg)"
-```
-
-Never bypass. If checks fail, fix before committing.
-Push is a separate step that needs human approval (ground rule 6).
+The pre-commit hook gates every commit, and `make check` gates CI.
+See "Commit gate" in dear-lucy-core-sdlc `references/implementation.md`.
 
 ## Sources
 

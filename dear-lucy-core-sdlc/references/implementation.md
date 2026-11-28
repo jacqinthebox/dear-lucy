@@ -40,23 +40,24 @@ Before moving to Verification:
 
 ## Commit gate
 
-Every commit must pass these checks before it is accepted.
+One chain, each check defined once. The laptop and the pipeline run the
+same gate.
+
+1. `.pre-commit-config.yaml` holds the fast checks: format, lint and
+   secrets. The git hook runs them on every commit.
+2. `make check` runs `pre-commit run --all-files`, then the slower checks
+   such as tests.
+3. CI runs `make check`. Failures block merge.
 
 ```makefile
-commit: fmt validate lint test
-	git commit -m "$(msg)"
+check:
+	pre-commit run --all-files
+	$(MAKE) test
 ```
 
 Push is a separate step that needs human approval (ground rule 6).
 
-| check | what it does |
-|-------|--------------|
-| fmt | formatting is correct |
-| validate | syntax is valid |
-| lint | code style and security rules pass |
-| test | unit tests pass |
-
-Never bypass the commit gate. No exceptions.
+Never bypass the gate. Never use `git commit --no-verify`.
 
 ---
 

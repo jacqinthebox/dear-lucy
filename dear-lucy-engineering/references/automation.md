@@ -36,7 +36,7 @@ Every IaC project needs these operations:
 | `test` | Run tests |
 | `plan` | Preview changes |
 | `apply` | Apply changes (with approval) |
-| `ci` | Run all checks (fmt + validate + test) |
+| `check` | Run all checks (pre-commit + tests) |
 
 ---
 
@@ -45,24 +45,17 @@ Every IaC project needs these operations:
 All checks must pass before merge:
 
 ```
-make ci   # Runs fmt, validate, test
+make check   # Runs pre-commit on all files, then tests
 ```
 
-If `make ci` fails, the PR is blocked.
+If `make check` fails, the PR is blocked.
 
 ---
 
 ## Commit Gate
 
-Enforce checks before commit:
-
-```makefile
-commit: fmt validate test
-	git commit -m "$(msg)"
-```
-
-Never commit without passing checks.
-Push is a separate step that needs human approval (ground rule 6).
+The pre-commit hook gates every commit, and `make check` gates CI.
+See "Commit gate" in dear-lucy-core-sdlc `references/implementation.md`.
 
 ---
 

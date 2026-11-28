@@ -211,7 +211,7 @@ CAN run (non-destructive, fast):
   - IaC scans (checkov, tfsec)
 
 SHOULD suggest:
-  - "Run make verify before committing"
+  - "Run make check before committing"
   - "This dependency has CVE-XXXX (CVSS 8.1)"
   - "Checkov flagged insecure configuration"
   - "Consider adding tests for this change"
@@ -255,7 +255,7 @@ This is a blocking finding. Please decide:
 ### Phase transitions
 
 Before moving from Implementation to Verification:
-- Remind human to run `make ci` or equivalent
+- Remind human to run `make check` or equivalent
 - List any known issues from local scans
 
 Before moving from Verification to Deployment:
