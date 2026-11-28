@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # hooks/block-terraform-apply.sh
 # PreToolUse(Bash) hook. Enforces ground rule 6, human in the loop:
-# - terraform/tofu apply: ask the user, also in god mode.
+# - terraform/tofu apply: ask the user, also in Skynet.
 # - terraform/tofu destroy: deny.
 # Global flags before the subcommand are matched too, for example
 # terraform -chdir=infra apply.

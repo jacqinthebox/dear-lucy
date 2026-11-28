@@ -59,8 +59,8 @@ Decision JSON for PreToolUse:
 Lucy uses `deny` where rule 6 wants a hard stop: terraform destroy,
 commits with staged secrets. Terraform apply and pushes get `ask`, so
 the human approves them in the prompt. Terraform apply always asks,
-also in god mode. Pushes touching main or master ask,
-also in god mode, unless the user typed `/dear-lucy-god-mode main`.
+also in Skynet. Pushes touching main or master ask,
+also in Skynet, unless the user typed `/dear-lucy-skynet main`.
 
 ---
 
@@ -71,8 +71,8 @@ tested, not snippets to retype.
 
 | Script                            | Enforces                                      |
 |-----------------------------------|-----------------------------------------------|
-| `hooks/block-terraform-apply.sh`  | Ground rule 6. Asks for terraform/tofu apply, also in god mode; denies destroy. Global flags such as `-chdir` are matched. |
-| `hooks/block-push-to-main.sh`     | Ground rule 6. Asks for git push touching main or master, also in god mode; asks for every other push unless the user typed `/dear-lucy-god-mode`. `/dear-lucy-god-mode main` also allows main. |
+| `hooks/block-terraform-apply.sh`  | Ground rule 6. Asks for terraform/tofu apply, also in Skynet; denies destroy. Global flags such as `-chdir` are matched. |
+| `hooks/block-push-to-main.sh`     | Ground rule 6. Asks for git push touching main or master, also in Skynet; asks for every other push unless the user typed `/dear-lucy-skynet`. `/dear-lucy-skynet main` also allows main. |
 | `hooks/scan-staged-secrets.sh`    | Ground rule 9. Denies git commit when gitleaks finds staged secrets. |
 
 All three require `jq`. The secrets scan requires `gitleaks`, and denies
@@ -123,8 +123,8 @@ Hooks in the same matcher block run in order. Any one of them can deny.
 ### Behaviour worth knowing before you install
 
 `block-push-to-main.sh` asks for every push while HEAD is main or master,
-including a push that names another branch. Plain god mode does not skip
-it; `/dear-lucy-god-mode main` does. That is deliberate. Rule 6 wants the human to approve pushes from
+including a push that names another branch. Plain Skynet does not skip
+it; `/dear-lucy-skynet main` does. That is deliberate. Rule 6 wants the human to approve pushes from
 main; a false positive costs one approval, a false negative costs a
 force push to production.
 
@@ -132,7 +132,7 @@ The branch is read from the pushed repository: the session directory,
 moved by any `git -C <dir>` in the command. This matters in a multi-repo
 workspace, where the session directory is often not a repository. When the
 hook cannot tell which repository is pushed (a `cd` in the command, or no
-repository at that path), god mode does not apply and the push asks.
+repository at that path), Skynet does not apply and the push asks.
 
 ---
 

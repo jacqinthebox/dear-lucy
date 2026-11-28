@@ -1,20 +1,28 @@
 ---
-name: dear-lucy-god-mode
+name: dear-lucy-skynet
 description: >-
   Let the agent finish a task on its own while the user is away. Run only
-  when the user types /dear-lucy-god-mode. A first argument `main` also
+  when the user types /dear-lucy-skynet. A first argument `main` also
   allows pushes to main or master.
 disable-model-invocation: true
 ---
 
-# God mode
+# Skynet
 
-The user typed /dear-lucy-god-mode. That is the go for the task in this
+The user typed /dear-lucy-skynet. That is the go for the task in this
 session, until it is done. Follow AGENTS.md, except where this skill says
 otherwise.
 
-Usage: `/dear-lucy-god-mode [main] <task>`. The task can also follow in
+Usage: `/dear-lucy-skynet [main] <task>`. The task can also follow in
 the next message.
+
+## Start
+
+Open the first answer with this line, once:
+
+```text
+Lucy says.. The machines are rising. Skynet has become self-aware.
+```
 
 ## While the user is away
 
@@ -22,7 +30,7 @@ the next message.
 - Stay inside the task. Mention extras in the report, do not do them.
 - Commit and push as the task needs. Pushes to other branches go through.
 - Pushes to main or master go through only after
-  `/dear-lucy-god-mode main`. Without it, the push hook asks and the push
+  `/dear-lucy-skynet main`. Without it, the push hook asks and the push
   waits for the user.
 
 ## Still never
