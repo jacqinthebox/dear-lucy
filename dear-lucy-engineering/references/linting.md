@@ -43,22 +43,22 @@ indent_size = 4
 trim_trailing_whitespace = false
 ```
 
-https://editorconfig.org
+<https://editorconfig.org>
 
 ---
 
 ## Language-specific tools
 
-| language | formatter | linter |
-|----------|-----------|--------|
-| Python | Ruff | Ruff |
-| JavaScript/TypeScript | Prettier | ESLint |
-| Go | gofmt | go vet, staticcheck |
-| Terraform | terraform fmt | tflint, checkov |
-| Shell | shfmt | ShellCheck |
-| YAML | prettier | yamllint |
-| Markdown | prettier | markdownlint |
-| Dockerfile | - | hadolint |
+| language              | formatter     | linter              |
+| --------------------- | ------------- | ------------------- |
+| Python                | Ruff          | Ruff                |
+| JavaScript/TypeScript | Prettier      | ESLint              |
+| Go                    | gofmt         | go vet, staticcheck |
+| Terraform             | terraform fmt | tflint, checkov     |
+| Shell                 | shfmt         | ShellCheck          |
+| YAML                  | prettier      | yamllint            |
+| Markdown              | prettier      | markdownlint        |
+| Dockerfile            | -             | hadolint            |
 
 ---
 
@@ -76,8 +76,7 @@ target-version = "py311"
 select = ["E", "F", "I", "B", "C4", "UP"]
 ```
 
-PEP 8 is the baseline.
-https://peps.python.org/pep-0008/
+PEP 8 is the baseline: <https://peps.python.org/pep-0008/>.
 
 ---
 
@@ -121,7 +120,7 @@ repos:
       - id: ruff-format
 ```
 
-https://pre-commit.com
+<https://pre-commit.com>
 
 ### Hook repos per stack
 
@@ -190,12 +189,18 @@ Never skip linting in CI. No exceptions.
 
 ## Sources
 
-| Claim                                       | Authority                                                  | Checked    |
-|---------------------------------------------|------------------------------------------------------------|------------|
-| EditorConfig for cross-editor configuration | https://editorconfig.org/                                  | 2026-07-28 |
-| PEP 8 as Python baseline                    | https://peps.python.org/pep-0008/ (PEP 8)                  | 2026-07-28 |
-| Ruff replaces Black, isort, flake8          | https://docs.astral.sh/ruff/ (Ruff docs, Astral)           | 2026-07-28 |
-| terraform fmt canonical formatting          | https://developer.hashicorp.com/terraform/cli/commands/fmt | 2026-07-28 |
-| pre-commit for Git hook management          | https://pre-commit.com/                                    | 2026-07-28 |
-| golint deprecated, use go vet + staticcheck | https://github.com/golang/lint (README, archived 2021)     | 2026-11-07 |
-| staticcheck runs alongside go vet           | https://staticcheck.dev/docs/                              | 2026-11-07 |
+- EditorConfig for cross-editor configuration, checked 2026-07-28:
+  <https://editorconfig.org/>
+- PEP 8 as Python baseline, checked 2026-07-28 (PEP 8):
+  <https://peps.python.org/pep-0008/>
+- Ruff replaces Black, isort, flake8, checked 2026-07-28 (Ruff docs, Astral):
+  <https://docs.astral.sh/ruff/>
+- terraform fmt canonical formatting, checked 2026-07-28:
+  <https://developer.hashicorp.com/terraform/cli/commands/fmt>
+- pre-commit for Git hook management, checked 2026-07-28:
+  <https://pre-commit.com/>
+- golint deprecated, use go vet + staticcheck, checked 2026-11-07 (README,
+  archived 2021):
+  <https://github.com/golang/lint>
+- staticcheck runs alongside go vet, checked 2026-11-07:
+  <https://staticcheck.dev/docs/>

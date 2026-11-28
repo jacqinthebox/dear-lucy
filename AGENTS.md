@@ -37,6 +37,8 @@ I set the mode: "sketch" or "exact".
     customer repos, or into dear-lucy.
 12. When an agent hands you a task from me, its brief is the go. Stay inside
     the brief and report back.
+13. When I type /dear-lucy-god-mode, work on your own until the task is done.
+    The skill says what that allows.
 
 ## Ground rules (always active)
 
