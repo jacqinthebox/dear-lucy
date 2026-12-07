@@ -39,7 +39,7 @@ Five phases. Never skip. Never move on without passing gates.
 - Commit hooks configured before first commit
 - Coding principles enforced (load dear-lucy-engineering)
 - Blocking rules active
-- pre-commit hooks on every commit, `make check` in CI
+- pre-commit hooks on every commit, `make ci` in CI
 
 See references/implementation.md for entry and exit criteria.
 

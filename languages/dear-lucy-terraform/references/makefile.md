@@ -51,7 +51,7 @@ test-all:
 	done
 
 # Check gate - same locally and in CI
-check:
+ci:
 	pre-commit run --all-files
 	$(MAKE) fmt validate-all test-all
 ```
@@ -92,14 +92,14 @@ make validate STACK=aks
 make plan STACK=aks ENV=dev
 
 # Run all checks, as CI does
-make check
+make ci
 ```
 
 ---
 
 ## Commit Gate
 
-The pre-commit hook gates every commit, and `make check` gates CI.
+The pre-commit hook gates every commit, and `make ci` gates CI.
 See "Commit gate" in dear-lucy-core-sdlc `references/implementation.md`.
 
 ## Sources

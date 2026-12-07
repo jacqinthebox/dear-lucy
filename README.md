@@ -14,6 +14,12 @@ git clone git@github.com:jacqinthebox/dear-lucy.git ~/dear-lucy
 Claude Code, Copilot, Codex, pi and opencode. It never overwrites an
 existing file. Read the warnings it prints.
 
+## Pseudonymize
+
+- `dear-lucy-pseudonymize` pseudonymizes a customer folder, Office files
+  included, and restores it. Run it on a local model only.
+- `agents/opencode/dear-lucy-pseudo-agent.md` runs that skill in opencode.
+
 ## Hooks
 
 `install.sh` prints a block when the hooks are not registered in

@@ -45,7 +45,7 @@ same gate.
 
 1. `.pre-commit-config.yaml` holds the fast checks: format, lint and
    secrets. The git hook runs them on every commit.
-2. `make check` runs `pre-commit run --all-files`, then the slower checks
+2. `make ci` runs `pre-commit run --all-files`, then the slower checks
    such as tests.
 3. CI runs `make check`. Failures block merge.
 
