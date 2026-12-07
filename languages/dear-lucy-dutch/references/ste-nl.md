@@ -70,7 +70,7 @@ Renkema-verwijzing komt uit de inhoudsopgave van de zesde editie.
   die zin. Woordenlijst.org regelt de spelling, een projectwoordenlijst de
   termen.
 - STE 2.2: Verkorting van lange Engelse naamwoordgroepen. In het Nederlands lost
-  aaneenschrijven dit op.
+  aaneenschrijven dit op, behalve bij Engelse vaktermen.
 - STE 3.1, 3.3, 3.5: Engelse werkwoordsvormen en de "-ing"-vorm.
 - STE 4.2: Engelse samentrekkingen ("don't"). Het Nederlands kent die niet.
 - STE 4.5: Engelse lidwoorden. Het Nederlands laat het lidwoord in instructies

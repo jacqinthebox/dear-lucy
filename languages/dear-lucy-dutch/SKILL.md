@@ -23,10 +23,16 @@ Bronnen en regelnummers: references/bronnen.md en references/ste-nl.md.
 - Eén woord, één betekenis. Kies per begrip één term en houd die vast in
   het hele document (STE 1.11, 9.4).
 - Gebruik gewone woorden. Kies een Nederlands woord als dat bestaat
-  (Renkema 5.2.4). Een vakterm uit Azure, Git of Kubernetes blijft Engels.
+  (Renkema 5.2.4). Dit geldt niet voor vaktermen.
+- Een gangbare Engelse vakterm uit IT, cloud, DevOps of AI blijft Engels.
+  Vertaal hem niet en schrijf hem niet aan elkaar: "storage account",
+  "resource group", "mounted volume", "runner jobs", "pull request", "AI",
+  "machine learning". Dit wijkt bewust af van Leidraad 12.A. Zo blijft de
+  term herkenbaar en vindbaar.
 - Leg een afkorting uit bij het eerste gebruik (Renkema 10.1).
-- Schrijf een samenstelling aan elkaar, ook met Engelse delen:
-  "landingzone", "resourcegroep", "pullrequest" (Leidraad 6.C, 12.A).
+- Schrijf een samenstelling van Nederlandse delen aan elkaar
+  (Leidraad 6.C). Een afkorting plus een woord krijgt een koppelteken:
+  "AKS-cluster", "PAT-modus".
 - Laat lege en overbodige woorden weg (Renkema 4.3.2, 4.4.1).
 
 ---

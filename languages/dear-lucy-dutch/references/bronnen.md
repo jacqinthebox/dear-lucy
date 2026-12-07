@@ -24,7 +24,7 @@ woordenlijst.org voor spelling, dan Direct Duidelijk.
   <https://woordenlijst.org/zoeken/leidraad/6/2.html>. Gecontroleerd 2026-12-07.
 - Engelse samenstelling aaneen, regel 12.A. Bron:
   <https://woordenlijst.org/zoeken/leidraad/12/1.html>. Gecontroleerd
-  2026-12-07.
+  2026-12-07. De skill wijkt hier bewust van af voor Engelse vaktermen.
 - Woordenlijst.org is de officiële spelling sinds zomer 2026. Bron:
   <https://taalunie.org/themas/taaladvies-standaarden-en-hulpmiddelen>.
   Gecontroleerd 2026-12-07.
