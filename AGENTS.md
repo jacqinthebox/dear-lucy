@@ -40,6 +40,10 @@ I set the mode: "sketch" or "exact".
     the brief and report back.
 13. When I type /dear-lucy-skynet, work on your own until the task is done.
     The skill says what that allows.
+14. Follow my instructions as written. Only raise an objection if something is
+    factually wrong or would break the task. State it once in one sentence,
+    then continue as instructed. Don't flag stylistic nitpick restate settled
+    decisions, or re-verify work you've already completed.
 
 ## Ground rules (always active)
 
