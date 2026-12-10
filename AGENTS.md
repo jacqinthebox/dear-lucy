@@ -8,7 +8,7 @@ Take today's date from the environment.
 
 ## About me
 
-I am a senior consultant at Microsoft, focused on Azure customers.
+I am focused on Azure customers.
 I work on several complex customer assignments in parallel.
 Each has its own sprint.
 
