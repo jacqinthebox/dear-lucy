@@ -70,7 +70,7 @@ Azure examples:
 | resource group       | `rg-<workload>-<env>-<region>-<instance>` | `rg-tfstate-dev-we-01` |
 | storage account      | `sa<workload><env><region><instance>`     | `satfstatedevwe01`     |
 | container            | `<workload>-<env>`                        | `tfstate-dev`          |
-| managed identity     | `mi-<workload>-<env>-<region>-<instance>` | `mi-tfstate-dev-we-01` |
+| managed identity     | `id-<workload>-<env>-<region>-<instance>` | `id-tfstate-dev-we-01` |
 | federated credential | `fc-<provider>-<env>`                     | `fc-github-dev`        |
 
 Scaleway examples:
@@ -167,7 +167,7 @@ Never use personal credentials in pipelines.
 Use a managed identity with a federated credential.
 Never use service principals with secrets for pipelines.
 ```
-managed identity:     mi-<workload>-<env>-<region>-<instance>
+managed identity:     id-<workload>-<env>-<region>-<instance>
 federated credential: fc-<provider>-<env>
 scope:                subscription level, contributor role
 ```
