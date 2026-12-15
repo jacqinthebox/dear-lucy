@@ -95,7 +95,7 @@ Added because they matter for platform engineering.
 ## AI behavior
 
 ```
-On project onboarding:
+On repo onboarding:
   Offer the audit in one line
   Run it only if the user asks
 

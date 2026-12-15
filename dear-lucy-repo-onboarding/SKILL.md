@@ -1,5 +1,5 @@
 ---
-name: dear-lucy-project-onboarding
+name: dear-lucy-repo-onboarding
 description: >-
   Read-only onboarding for an unfamiliar repository or group of repositories.
   Load when joining an existing project and needing to understand its purpose,
@@ -7,7 +7,7 @@ description: >-
   implementation state from repository evidence.
 ---
 
-# Project onboarding
+# Repo onboarding
 
 Help an experienced engineer understand an unfamiliar project without changing
 it. Start broad, reveal one topic at a time and support every finding with
