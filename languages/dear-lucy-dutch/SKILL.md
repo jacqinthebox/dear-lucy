@@ -65,6 +65,36 @@ Bronnen en regelnummers: references/bronnen.md en references/ste-nl.md.
 
 ---
 
+## natuurlijk Nederlands
+
+De regels hierboven zijn een richtlijn, geen wet. Pas je ze mechanisch toe,
+dan ontstaat telegramstijl: correcte, maar houterige zinnen die niemand zo
+zegt. Zo voorkom je dat:
+
+- Schrijf meteen in het Nederlands. Vertaal geen Engelse kladversie en
+  geen Engelse zinsbouw: "promotie door de omgevingen" valt af,
+  "promotie van omgeving naar omgeving" blijft.
+- Lees elke zin als een Nederlandse collega. Vraag je af: zou ik dit zo
+  zeggen? Zo nee, herschrijf.
+- Verbind zinnen met gewone woorden: daarom, namelijk, dus, zo, daarna,
+  bovendien. Een reeks losse korte zinnen leest als een opsomming.
+- Een lijdende vorm mag als die natuurlijk is: "kan niet worden gemerged",
+  "wordt beoordeeld". Verbied de lijdende vorm niet, vermijd alleen de
+  onnodige.
+- Een zin mag langer zijn dan de telling als hij één gedachte draagt en
+  vloeiend leest. Splits op betekenis, niet op woordaantal.
+- Gebruik Nederlandse idiomen waar ze passen: "komen aan het licht",
+  "buiten Terraform om", "dat levert weinig op".
+- Controleer het geslacht van elk zelfstandig naamwoord bij een lidwoord
+  of bijvoeglijk naamwoord: "een gepland plan", niet "een geplande plan".
+- Kies een werkwoord dat de handeling precies benoemt: "pint", "verhoogt",
+  "bewaart", "opent". Geen "is" en "heeft" waar een werkwoord kan.
+
+De controles onderaan vangen patronen, geen stijl. Lees de tekst daarom
+altijd één keer hardop voordat je klaar bent.
+
+---
+
 ## aanspreekvorm
 
 - Spreek de lezer aan met "je". Een project-AGENTS.md mag "u" kiezen voor
